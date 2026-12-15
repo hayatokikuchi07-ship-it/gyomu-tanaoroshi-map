@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#243b6b"><link rel="icon" href="icon-192.png"><title>業務棚卸しマップ</title>
+<meta name="claude:search" content="経営者へのヒアリング中に使うマインドマップ。録音を始めると、話した内容を AI が聞き取って「目標・理想の状態」「現在の状態・悩み」「事業」の枝に自動で振り分ける。手でも普通のマインドマップのように、枝の追加・並列・細分化・文字の書き換えができる。業務には本人にしかできない・AIでできる・誰でもできるの印を付けられる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: hearing (left) / mind map (center) / selected node (right) */
+  --bg:#eceff3; --panel:#ffffff; --ink:#16202e; --muted:#5b6778; --line:#cfd6e0; --soft:#f2f4f8; --edge:#aab4c3;
+  --accent:#243b6b; --accent-ink:#ffffff; --ring:#7b3fe4; --flash:#e9defc; --bd-ink:#ffffff;
+  --self:#d62839; --ai:#1b9e4b; --anyone:#1f6fe0;
+  --font-d:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; --font-b:"Noto Sans JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151c; --panel:#18202b; --ink:#e6eaf0; --muted:#9aa5b5; --line:#2d3746; --soft:#202a37; --edge:#4a5668;
+    --accent:#8fa8e0; --accent-ink:#0f1624; --ring:#b794ff; --flash:#3a2f5e; --bd-ink:#10151c; --self:#ff6b6b; --ai:#3ddc84; --anyone:#5aa2ff; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151c; --panel:#18202b; --ink:#e6eaf0; --muted:#9aa5b5; --line:#2d3746; --soft:#202a37; --edge:#4a5668;
+  --accent:#8fa8e0; --accent-ink:#0f1624; --ring:#b794ff; --flash:#3a2f5e; --bd-ink:#10151c; --self:#ff6b6b; --ai:#3ddc84; --anyone:#5aa2ff; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--font-b);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font:700 17px var(--font-d);margin:0;letter-spacing:.02em}
+.hfield{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:4px 11px;font-size:12.5px;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.seg button.tagbtn[aria-pressed="true"]{background:var(--c);color:var(--bd-ink)}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn.primary:hover{opacity:.92}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:2px 9px;font-size:12px}
+.btn.big{font-size:15px;padding:10px 18px;width:100%}
+main{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr) 290px;gap:10px;padding:10px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.col>.head{padding:9px 14px;border-bottom:1px solid var(--line);font:700 13px var(--font-d);letter-spacing:.04em}
+.col>.body{padding:12px 14px;overflow:auto;flex:1;min-height:0}
+.status{font-size:12px;color:var(--muted)}
+.rec{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--self);margin-right:6px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+textarea,input[type=text],input[type=number],select{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 9px;width:100%}
+textarea{resize:vertical;line-height:1.7}
+#tx{height:150px}
+.partial{font-size:12.5px;color:var(--muted);min-height:20px;margin:2px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.lb{font-size:12px;color:var(--muted);font-weight:700}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.f>label{font-size:12px;color:var(--muted);font-weight:700}
+.f small{color:var(--muted);font-size:11.5px}
+.reclist{margin:6px 0;font-size:12.5px}
+.reclist summary{cursor:pointer;color:var(--muted)}
+.rec-i{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.rec-i span{flex:1;min-width:130px}
+.recdot{color:var(--self);font-weight:700}
+.hint{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.hint h3{margin:0 0 4px;font:700 12.5px var(--font-d)}
+.hint ul{margin:4px 0 0;padding-left:18px}
+.hint li{margin:2px 0;font-size:13px}
+.hint .sub{font-size:12px;color:var(--muted);margin:0 0 2px}
+/* toolbar + map */
+.mtool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.mtool .sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.mtool kbd{font:11px var(--font-b);color:var(--muted);margin-left:4px}
+.view{flex:1;min-height:0;overflow:auto;background:var(--panel)}
+.tree{display:block;width:max-content;min-width:100%;padding:22px 30px 80px}
+.tn{display:flex;align-items:center;flex:0 0 auto}
+.kids{display:flex;flex-direction:column;flex:0 0 auto;position:relative;margin-left:26px}
+.kids::before{content:"";position:absolute;left:-26px;top:50%;width:26px;border-top:2px solid var(--edge)}
+.kids>.tn{position:relative;padding:3px 0 3px 26px}
+.kids>.tn::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--edge)}
+.kids>.tn::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--edge)}
+.kids>.tn:first-child::after{top:50%}
+.kids>.tn:last-child::after{bottom:50%}
+.kids>.tn:only-child::after{display:none}
+.nd{display:inline-flex;flex:0 0 auto;width:max-content;align-items:center;gap:6px;max-width:300px;padding:5px 11px;border:1.5px solid var(--line);border-radius:9px;background:var(--panel);font-size:13px;line-height:1.45;cursor:pointer;user-select:none;-webkit-user-select:none}
+.nd:hover{border-color:var(--edge)}
+.nd .txt{outline:none;white-space:pre-wrap;overflow-wrap:anywhere;min-width:14px}
+.nd .txt:empty::before{content:attr(data-ph);color:var(--muted);font-weight:400}
+.nd.ed{cursor:text;user-select:text;-webkit-user-select:text}
+.nd.d0 .txt:empty::before,.nd.d1 .txt:empty::before{color:inherit;opacity:.7}
+.nd.d0{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.nd.d1{background:var(--ink);border-color:var(--ink);color:var(--panel);font-weight:700}
+.nd.d2{background:var(--soft);font-weight:700}
+.nd{position:relative}
+.nd .wb{position:absolute;left:0;top:0;bottom:0;width:9px;border-radius:8px 0 0 8px}
+.nd.tagged{padding-left:19px}
+.bd{flex:none;border-radius:6px;padding:0 6px;font-size:10.5px;font-weight:700;line-height:1.7;color:var(--bd-ink)}
+.nd[draggable=true]{cursor:grab}
+.nd.dragging{opacity:.35}
+.nd.drop-in{outline:3px dashed var(--ring);outline-offset:2px}
+.nd.drop-before{box-shadow:0 -5px 0 0 var(--ring)}
+.nd.drop-after{box-shadow:0 5px 0 0 var(--ring)}
+.tagbtn{border-left:7px solid var(--c)}
+.tagbtn[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--bd-ink);font-weight:700}
+.tagbtn[aria-pressed="true"] kbd{color:inherit}
+.nd.sel{outline:3px solid var(--ring);outline-offset:1px}
+.nd.fresh{animation:fresh 1.4s ease-out 2}
+@keyframes fresh{0%,100%{background-color:var(--panel)}50%{background-color:var(--flash)}}
+.nd.d0.fresh,.nd.d1.fresh{animation:none}
+.tg{flex:none;min-width:18px;height:18px;border-radius:9px;border:1.5px solid currentColor;background:transparent;font-size:10.5px;line-height:1;padding:0 4px;opacity:.55;color:inherit}
+.tg:hover{opacity:1}
+.tg.closed{opacity:1;background:var(--ring);border-color:var(--ring);color:#fff;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;padding:7px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sw.self{background:var(--self)} .sw.ai{background:var(--ai)} .sw.anyone{background:var(--anyone)}
+.crumb{font-size:12px;color:var(--muted);margin:0 0 10px}
+.quote{font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px;margin:0 0 12px}
+.def{font-size:12.5px;color:var(--muted)}
+.def dt{font-weight:700;color:var(--ink);margin-top:8px}
+.def dd{margin:0}
+.overlay{position:fixed;inset:0;background:rgba(10,15,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay[hidden]{display:none}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(640px,100%);max-height:90%;overflow:auto}
+.og{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.og b{font-family:var(--font-d)}
+.og ul{margin:4px 0 0;padding-left:18px;font-size:13px}
+.savechip{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;background:var(--panel);color:var(--muted)}
+.savechip.ok{border-color:var(--ai);color:var(--ink)}
+.savechip.ok::before{content:"✓ ";color:var(--ai);font-weight:700}
+.savechip.warn{border-color:var(--anyone);color:var(--ink)}
+.savechip.warn::before{content:"! ";color:var(--anyone);font-weight:700}
+.savechip.bad{border-color:var(--self);color:var(--ink)}
+.savechip.bad::before{content:"× ";color:var(--self);font-weight:700}
+.banner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 16px;background:var(--flash);border-bottom:1px solid var(--line);font-size:13px}
+.banner[hidden]{display:none}
+.banner b{font-family:var(--font-d)}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0}
+.shopt{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.shopt p{margin:3px 0 0}
+.dlg h3{margin:14px 0 2px;font:700 14px var(--font-d)}
+.sv{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:13px;margin:6px 0}
+.hist{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.hist .hi{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.hist .hi:last-child{border-bottom:0}
+.adv{margin-top:12px;font-size:13px}
+.adv summary{cursor:pointer;color:var(--muted)}
+.dlg h2{margin:0 0 6px;font:700 16px var(--font-d)}
+@media (max-width:1050px){
+  html,body{height:auto}
+  main{grid-template-columns:1fr;display:flex;flex-direction:column}
+  .col{overflow:visible}
+  .view{max-height:75vh}
+}
+@media (prefers-reduced-motion:reduce){.rec,.nd.fresh{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>業務棚卸しマップ</h1>
+  <div class="hfield">主な課題
+    <div class="seg" id="issueSeg" role="group" aria-label="主な課題">
+      <button type="button" data-issue="time" aria-pressed="true">時間をつくりたい</button>
+      <button type="button" data-issue="sales" aria-pressed="false">売上を伸ばしたい</button>
+    </div>
+  </div>
+  <span class="spacer"></span>
+  <button class="savechip warn" id="saveState" type="button" title="クリックで、保存と復元を開きます">自動保存の準備中…</button>
+  <button class="btn" id="saveBtn" type="button">保存と復元</button>
+  <button class="btn primary" id="shareBtn" type="button">共有・書き出し</button>
+  <button class="btn" id="newBtn" type="button">新規ヒアリングを始める</button>
+</header>
+<div class="banner" id="banner" hidden></div>
+
+<main>
+  <section class="col" aria-label="ヒアリング">
+    <div class="head">ヒアリング</div>
+    <div class="body">
+      <button class="btn primary big" id="micBtn" type="button" hidden>録音開始</button>
+      <div class="status" id="micState" style="margin-top:6px"></div>
+      <div class="status" id="recInfo" aria-live="polite"></div>
+      <details class="reclist" id="recList" hidden><summary>保存済みの録音</summary><div id="recItems"></div></details>
+      <div class="f" style="margin:12px 0 0"><label for="tx">文字起こし（貼り付け・手入力も可）</label>
+        <textarea id="tx" placeholder="話した内容がここに文字になります。録音できない環境では、文字起こしを貼り付けてください。"></textarea>
+      </div>
+      <div class="partial" id="partial" aria-live="polite"></div>
+      <div class="row" id="aiRow">
+        <label style="font-size:12.5px;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="auto" checked> 話しながら自動でマップに反映</label>
+        <button class="btn sm" id="runBtn" type="button">今すぐ反映</button>
+      </div>
+      <div class="status" id="runState" aria-live="polite"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+
+  <section class="col" aria-label="マインドマップ">
+    <div class="mtool" id="mtool">
+      <button class="btn sm" data-act="child" type="button" title="Tab">＋ 右に追加<kbd>Tab</kbd></button>
+      <button class="btn sm" data-act="sib" type="button" title="Enter">＋ 並列に追加<kbd>Enter</kbd></button>
+      <button class="btn sm" data-act="edit" type="button" title="F2 / ダブルクリック">書き換え<kbd>F2</kbd></button>
+      <button class="btn sm" data-act="del" type="button" title="Delete">削除<kbd>Del</kbd></button>
+      <span class="sep"></span>
+      <button class="btn sm tagbtn" style="--c:var(--self)" data-act="w-self" type="button" aria-pressed="false">本人にしかできない<kbd>1</kbd></button>
+      <button class="btn sm tagbtn" style="--c:var(--ai)" data-act="w-ai" type="button" aria-pressed="false">AIでできる<kbd>2</kbd></button>
+      <button class="btn sm tagbtn" style="--c:var(--anyone)" data-act="w-anyone" type="button" aria-pressed="false">誰でもできる<kbd>3</kbd></button>
+      <button class="btn sm" data-act="w-none" type="button">印を消す<kbd>0</kbd></button>
+      <span class="sep"></span>
+      <button class="btn sm" data-act="undo" type="button" title="Ctrl+Z">元に戻す</button>
+      <button class="btn sm" data-act="redo" type="button" title="Ctrl+Shift+Z">やり直す</button>
+      <span class="sep"></span>
+      <button class="btn sm" data-act="expand" type="button">すべて開く</button>
+      <span class="sep"></span>
+      <button class="btn sm" id="orgBtn" data-act="org" type="button" title="選んだ枝の中身を、分野ごとに束ねる案をAIが作ります">AIで整理案</button>
+      <button class="btn sm" id="orgRestore" data-act="orgback" type="button" hidden>整理前に戻す</button>
+      <span class="sep"></span>
+      <button class="btn sm" data-act="zout" type="button" aria-label="縮小">－</button>
+      <button class="btn sm" data-act="zin" type="button" aria-label="拡大">＋</button>
+    </div>
+    <div class="view" id="view" tabindex="-1"></div>
+    <div class="legend">
+      <span><i class="sw self"></i>本人にしかできない <b id="cSelf">0</b></span>
+      <span><i class="sw ai"></i>AIでできる <b id="cAi">0</b></span>
+      <span><i class="sw anyone"></i>誰でもできる <b id="cAny">0</b></span>
+      <span id="netState"></span>
+    </div>
+  </section>
+
+  <section class="col" aria-label="選んだ項目">
+    <div class="head">選んだ項目</div>
+    <div class="body" id="detail"></div>
+  </section>
+</main>
+<div class="overlay" id="orgPanel" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="orgT">
+    <h2 id="orgT">整理案（AIの提案）</h2>
+    <div id="orgBody"></div>
+    <div class="row"><button class="btn primary" id="orgApply" type="button">この案を適用</button><button class="btn" id="orgClose" type="button">適用しない</button></div>
+    <p class="status">あくまで参考の案です。適用しても、「整理前に戻す」か Ctrl+Z で元に戻せます。項目の名前は変えず、枝を束ねるだけです。</p>
+  </div>
+</div>
+<div class="overlay" id="sharePanel" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h2 id="shT">共有・書き出し</h2>
+    <p class="status">整理した結果を、人に渡せる形で書き出します。録音の文字起こしは含まれません。</p>
+    <label class="chk"><input type="checkbox" id="shNotes"> 「メモ」欄の内容も含める（初期設定は含めない）</label>
+    <div class="shopt">
+      <div><button class="btn primary" id="shFile" type="button">共有用ファイル（HTML）をつくる</button><p class="status">メールやチャットで送れる1つのファイルです。相手は、ダブルクリックするだけで、ブラウザで見られます（ネット不要）。</p></div>
+      <div><button class="btn" id="shText" type="button">文章（アウトライン）をコピー</button><p class="status">メールやメモに、そのまま貼り付けられる文章です。</p></div>
+      <div id="shPrintBox"><button class="btn" id="shPrint" type="button">印刷・PDFにする</button><p class="status">表示された画面で「PDFとして保存」を選ぶと、PDFにできます。</p></div>
+    </div>
+    <div class="row"><button class="btn" id="shClose" type="button">閉じる</button><span class="status" id="shMsg" aria-live="polite"></span></div>
+  </div>
+</div>
+<div class="overlay" id="dataPanel" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+    <h2 id="dlgT">保存と復元</h2>
+    <div class="sv" id="svStatus"></div>
+    <div class="row" id="svFolder"></div>
+    <h3>履歴から復元</h3>
+    <p class="status">作業中の内容は、約1分ごとに履歴として残っています。間違えて消したときは、ここから戻せます。</p>
+    <div id="histList" class="hist"></div>
+    <details class="adv"><summary>データをコピー・貼り付けで引き継ぐ（上級者向け）</summary>
+      <textarea id="dataTx" rows="6" aria-label="データ"></textarea>
+      <div class="row"><button class="btn" id="dataCopy" type="button">コピー</button><button class="btn" id="dataLoad" type="button">この内容で読み込む</button><span class="status" id="dataMsg" aria-live="polite"></span></div>
+    </details>
+    <div class="row"><button class="btn primary" id="dataClose" type="button">閉じる</button></div>
+  </div>
+</div>
+<div class="overlay" id="offerPanel" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ofT">
+    <h2 id="ofT">保存フォルダに、前回の続きがあります</h2>
+    <p id="ofBody"></p>
+    <div class="row"><button class="btn primary" id="ofLoad" type="button">前回の続きを読み込む</button><button class="btn" id="ofKeep" type="button">いまの画面のままにする</button></div>
+    <p class="status">「いまの画面のまま」を選んでも、フォルダの前の内容は「バックアップ」フォルダに残します。</p>
+  </div>
+</div>
+
+<style media="print">
+@page{size:A3 landscape;margin:8mm}
+html,body{height:auto!important;background:#fff!important}
+body{display:block!important}
+header,.banner,.mtool,.legend,.overlay,main>section:first-child,main>section:last-child{display:none!important}
+main{display:block!important;padding:0!important}
+.col{border:0!important;display:block!important;overflow:visible!important}
+.view{overflow:visible!important}
+.tree{padding:0!important}
+.tg{display:none!important}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style>
+<script>
+"use strict";
+const IS_ART=typeof claude!=="undefined";
+const FRONT_Q=["お客様は、どこで最初に接点を持ちますか（広告、紹介、SNS、チラシ、看板など）","どうやって興味を持ってもらい、売っていますか","そのうち、社長が自分でやっていることは何ですか"];
+const BACK_Q=["商品やサービスを届けるまでに、何をしていますか。順番に教えてください","その中で、社長が手を動かしている作業はどれですか","届けたあとのフォローや、事務・お金まわりは誰がしていますか"];
+const SEC={
+ goal:{text:"目標・理想の状態",sub:"どうなりたいかの解像度を上げてから、悩みと事業に進みます",q:["3年後、どんな状態になっていたいですか","理想の1週間では、社長は何に時間を使っていますか","事業は増やしたいですか。それとも今の規模で整えたいですか","何を手放して、何に集中したいですか","その状態になると、何が変わりますか"]},
+ pain:{text:"現在の状態・悩み",sub:"数字ではなく、本人の体感で構いません（例：時間が全体的に取れない）",q:["いま一番しんどいのは何ですか","時間が足りないと感じるのは、どんな場面ですか","売上や数字で気になっていることはありますか","どこが詰まっていると感じますか"]},
+ biz:{text:"事業",sub:"既存の事業も、これから始める新規事業も、並べて出してもらいます",q:["いま、どんな事業をしていますか","これから始めたい事業や、企画中のものはありますか","事業ごとに、社長がどれくらい関わっていますか"]}
+};
+const GENERIC_Q=["これについて、もう少し詳しく教えてください","誰が、どのくらいの頻度・時間でやっていますか","人に任せられていない理由は何ですか"];
+const WHO={self:"本人にしかできない",ai:"AIでできる",anyone:"誰でもできる"};
+const WHO_S={self:"本人",ai:"AI",anyone:"誰でも"};
+const KEY="tanaoroshi-tree-v4";
+
+const pad=n=>String(n).padStart(2,"0");
+const uid=()=>"n"+Math.random().toString(36).slice(2,9);
+const N=(text,kids,o)=>Object.assign({id:uid(),text,kids:kids||[],who:[],note:"",quote:"",col:false},o||{});
+function bizNode(name){return N(name,[N("フロントオフィス",[],{q:FRONT_Q}),N("バックオフィス",[],{q:BACK_Q})])}
+function baseTree(rootText,biz){
+ return N(rootText,[N(SEC.goal.text,[],{k:"goal",q:SEC.goal.q}),N(SEC.pain.text,[],{k:"pain",q:SEC.pain.q}),N(SEC.biz.text,biz,{k:"biz",q:SEC.biz.q})],{q:["まず、会社名と、いまどんな仕事をされているかを教えてください","一言でいうと、どんな事業をされていますか"]});
+}
+function blank(){return {root:baseTree("",[bizNode(""),bizNode(""),bizNode("")]),transcript:"",done:0,issue:"time",zoom:1}}
+function fixWho(n){n.who=Array.isArray(n.who)?n.who.filter(k=>WHO[k]):(WHO[n.who]?[n.who]:[]);n.kids.forEach(fixWho)}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.root&&Array.isArray(s.root.kids)){fixWho(s.root);return s}}catch(e){}return null}
+let S=load()||blank();
+let sel=S.root.id, editing=null, pendingRender=false, fresh=new Set(), hist=[], redo=[], busy=false, again=false, fails=0, timer=null, maxTimer=null, sample=null, dict=null, listening=false, panelSnap=false;
+/* ---------- 保存（何重にも）：①ブラウザ内に即時 ②履歴（約1分ごと）③保存フォルダ（自動）＋日付つきバックアップ ---------- */
+const FS_OK=!IS_ART&&typeof window.showDirectoryPicker==="function";
+const PS={dir:null,perm:"none",last:0,dirty:false,timer:null,bkAt:0,err:"",lastKey:"",dirtySnap:false,ls:true,dismissed:false,offer:null};
+let DB=null;
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));PS.ls=true}catch(e){PS.ls=false}markDirty()}
+function markDirty(){PS.dirty=true;PS.dirtySnap=true;clearTimeout(PS.timer);PS.timer=setTimeout(flush,1500);showSave()}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).replace(/[\s　]/g,"").toLowerCase();
+const similar=(a,b,min)=>{const m=norm(a),n=norm(b);return m===n||(Math.min(m.length,n.length)>=min&&(m.includes(n)||n.includes(m)))};
+
+/* ---------- tree helpers ---------- */
+function locate(id,node,parent,depth){
+ node=node||S.root;depth=depth||0;
+ if(node.id===id)return {node,parent:parent||null,depth,index:parent?parent.kids.indexOf(node):0};
+ for(const k of node.kids){const r=locate(id,k,node,depth+1);if(r)return r}
+ return null;
+}
+function pathOf(id){const out=[];(function f(n){if(n.id===id){out.push(n);return true}for(const k of n.kids)if(f(k)){out.unshift(n);return true}return false})(S.root);return out}
+function walk(fn,n,d,p){n=n||S.root;d=d||0;fn(n,d,p||null);n.kids.forEach(k=>walk(fn,k,d+1,n))}
+const secNode=k=>S.root.kids.find(n=>n.k===k);
+function ensureSections(){
+ ["goal","pain","biz"].forEach((k,i)=>{if(!secNode(k)){S.root.kids.splice(Math.min(i,S.root.kids.length),0,N(SEC[k].text,[],{k,q:SEC[k].q}))}});
+}
+function ensureSel(){if(!locate(sel))sel=S.root.id}
+
+/* ---------- history ---------- */
+function snap(){hist.push(JSON.stringify(S.root));if(hist.length>60)hist.shift();redo=[]}
+function undo(){if(!hist.length)return;endEdit(true);redo.push(JSON.stringify(S.root));S.root=JSON.parse(hist.pop());ensureSel();save();render()}
+function redoIt(){if(!redo.length)return;endEdit(true);hist.push(JSON.stringify(S.root));S.root=JSON.parse(redo.pop());ensureSel();save();render()}
+
+/* ---------- mutations ---------- */
+function addChild(id){snap();const {node}=locate(id);const n=N("");node.kids.push(n);node.col=false;S.demo=false;sel=n.id;save();return n.id}
+function addSibling(id){
+ const l=locate(id);if(!l||!l.parent)return addChild(id);
+ snap();const n=N("");l.parent.kids.splice(l.index+1,0,n);S.demo=false;sel=n.id;save();return n.id;
+}
+function delNode(id){
+ const l=locate(id);if(!l||!l.parent)return;
+ snap();l.parent.kids.splice(l.index,1);sel=(l.parent.kids[l.index]||l.parent.kids[l.index-1]||l.parent).id;S.demo=false;save();render();
+}
+function moveNode(id,dir){
+ const l=locate(id);if(!l||!l.parent)return;const j=l.index+dir;if(j<0||j>=l.parent.kids.length)return;
+ snap();const a=l.parent.kids;[a[l.index],a[j]]=[a[j],a[l.index]];save();render();scrollSel();
+}
+
+/* ---------- render ---------- */
+function whoBar(n){
+ const w=n.who||[];if(!w.length)return "";
+ const c=w.map(k=>`var(--${k==="anyone"?"anyone":k})`);
+ const bg=c.length===1?c[0]:`linear-gradient(to bottom,${c.map((x,i)=>`${x} ${i*100/c.length}% ${(i+1)*100/c.length}%`).join(",")})`;
+ return `<i class="wb" style="background:${bg}"></i>`;
+}
+function nodeHtml(n,d,ph){
+ const has=(n.who||[]).length?" tagged":"";
+ const tg=n.kids.length?`<button type="button" class="tg ${n.col?"closed":""}" data-tg="${n.id}" aria-label="${n.col?"開く":"たたむ"}">${n.col?n.kids.length:"−"}</button>`:"";
+ const hold=d===0?"会社名・対象者名":ph||"入力";
+ const bd=(n.who||[]).map(k=>`<span class="bd" style="background:var(--${k})">${WHO_S[k]}</span>`).join("");
+ const nd=`<div class="nd d${Math.min(d,3)}${has}${sel===n.id?" sel":""}${fresh.has(n.id)?" fresh":""}" data-id="${n.id}" ${d===0?"":'draggable="true"'} tabindex="0" role="treeitem" aria-label="${esc(n.text||hold)}">${whoBar(n)}<span class="txt" data-ph="${hold}">${esc(n.text)}</span>${bd}${tg}</div>`;
+ const kph=n.k==="biz"?"事業名":"入力";
+ const kids=n.kids.length&&!n.col?`<div class="kids">${n.kids.map(k=>nodeHtml(k,d+1,kph)).join("")}</div>`:"";
+ return `<div class="tn">${nd}${kids}</div>`;
+}
+function render(keep){
+ if(editing){pendingRender=true;return}
+ const v=$("#view"),sx=v.scrollLeft,sy=v.scrollTop;
+ v.innerHTML=`<div class="tree" id="tree" role="tree" style="zoom:${S.zoom||1}">${nodeHtml(S.root,0)}</div>`;
+ v.scrollLeft=sx;v.scrollTop=sy;
+ document.querySelectorAll("#issueSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.issue===S.issue)));
+ counts();renderDetail();renderHint();syncTools();
+}
+function syncTools(){
+ const n=(locate(sel)||{}).node,w=n?(n.who||[]):[];
+ ["self","ai","anyone"].forEach(k=>{const b=$(`[data-act="w-${k}"]`);if(b)b.setAttribute("aria-pressed",String(w.includes(k)))});
+ $("#orgRestore").hidden=!S.preOrg;
+}
+function counts(){const c={self:0,ai:0,anyone:0};walk(n=>{(n.who||[]).forEach(k=>{if(c[k]!=null)c[k]++})});$("#cSelf").textContent=c.self;$("#cAi").textContent=c.ai;$("#cAny").textContent=c.anyone}
+function scrollSel(){const el=$(`.nd[data-id="${sel}"]`);if(el)el.scrollIntoView({block:"nearest",inline:"nearest"})}
+function setSel(id,noScroll){
+ sel=id;
+ document.querySelectorAll(".nd.sel").forEach(e=>e.classList.remove("sel"));
+ const el=$(`.nd[data-id="${id}"]`);if(el){el.classList.add("sel");if(!noScroll)el.scrollIntoView({block:"nearest",inline:"nearest"})}
+  renderDetail();renderHint();syncTools();
+}
+
+/* ---------- inline edit ---------- */
+function startEdit(id,isNew){
+ endEdit(true);
+ sel=id;render();
+ const nd=$(`.nd[data-id="${id}"]`);if(!nd)return;
+ const el=nd.querySelector(".txt"),l=locate(id);
+ editing={id,isNew:!!isNew,orig:l.node.text};
+ nd.classList.add("ed");nd.draggable=false;
+ el.contentEditable="plaintext-only";if(el.contentEditable!=="plaintext-only")el.contentEditable="true";
+ el.focus();
+ const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);
+ el.scrollIntoView({block:"nearest",inline:"nearest"});
+ el.onkeydown=e=>{
+  if(e.isComposing||e.keyCode===229)return; /* 日本語変換の確定Enterは無視 */
+  if(e.key==="Enter"){e.preventDefault();const t=el.textContent.trim();endEdit(true);if(t){const n=addSibling(id);startEdit(n,true)}}
+  else if(e.key==="Tab"){e.preventDefault();const t=el.textContent.trim();endEdit(true);if(t){const n=addChild(id);startEdit(n,true)}}
+  else if(e.key==="Escape"){e.preventDefault();endEdit(false)}
+ };
+ el.onblur=()=>endEdit(true);
+ el.onpaste=e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData("text").replace(/\s+/g," ");document.execCommand("insertText",false,t)};
+}
+function endEdit(commit){
+ if(!editing)return;
+ const {id,isNew,orig}=editing;editing=null;
+ const nd=$(`.nd[data-id="${id}"]`),el=nd&&nd.querySelector(".txt");
+ const l=locate(id);
+ if(el){el.contentEditable="false";el.onblur=null;el.onkeydown=null;nd.classList.remove("ed")}
+ if(l){
+  const text=el?el.textContent.replace(/\s+/g," ").trim():orig;
+  if(!commit||!text){
+   if(isNew){l.parent.kids.splice(l.index,1);hist.pop();sel=l.parent.id}else{ if(el)el.textContent=orig }
+  }else if(text!==orig){
+   if(!isNew)snap();
+   l.node.text=text;S.demo=false;
+  }
+ }
+ save();
+ pendingRender=false;render();
+}
+
+/* ---------- selected node panel ---------- */
+function renderDetail(){
+ const d=$("#detail");const l=locate(sel);if(!l){d.innerHTML="";return}
+ const n=l.node;
+ const path=pathOf(sel).slice(0,-1).map(x=>esc(trunc(x.text||"（空欄）",10))).join(" › ");
+ d.innerHTML=
+  `<p class="crumb">${path||"いちばん上の項目"}</p>`+
+  (n.quote?`<p class="quote">「${esc(n.quote)}」</p>`:"")+
+  `<div class="f"><label for="dText">文字</label><input id="dText" type="text" value="${esc(n.text)}"></div>`+
+  `<div class="f"><span class="lb">区分（いちばん細かい行動につける印。重ねて選べます）</span><div class="seg" id="dWho" style="flex-wrap:wrap">${Object.keys(WHO).map(k=>`<button type="button" class="tagbtn" style="--c:var(--${k})" data-w="${k}" aria-pressed="${(n.who||[]).includes(k)}">${WHO[k]}</button>`).join("")}</div></div>`+
+  `<div class="f"><label for="dNote">メモ</label><textarea id="dNote" rows="3">${esc(n.note)}</textarea></div>`+
+  `<div class="row"><button class="btn sm" id="dChild" type="button">＋ 右に追加</button><button class="btn sm" id="dSib" type="button">＋ 並列に追加</button></div>`+
+  `<div class="row"><button class="btn sm" id="dUp" type="button">↑ 上へ</button><button class="btn sm" id="dDown" type="button">↓ 下へ</button>${l.parent?`<button class="btn sm" id="dDel" type="button">削除</button>`:""}</div>`+
+  `<p class="status">キーボード：Tab=右に追加、Enter=並列に追加、F2=書き換え、Delete=削除、1・2・3=区分の印、0=印を消す、矢印=選択、Alt+↑↓=並べ替え、Space=開閉、Ctrl+Z=元に戻す。枝はつかんでドラッグすると、下の枝ごと動かせます</p>`;
+ const t=$("#dText");
+ t.onfocus=()=>{panelSnap=false};
+ t.oninput=e=>{if(!panelSnap){snap();panelSnap=true}n.text=e.target.value;S.demo=false;save();const x=$(`.nd[data-id="${n.id}"] .txt`);if(x)x.textContent=n.text};
+ t.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();t.blur();$("#view").focus()}};
+ $("#dWho").onclick=e=>{const b=e.target.closest("button[data-w]");if(!b)return;snap();const k=b.dataset.w,w=n.who||[];n.who=w.includes(k)?w.filter(x=>x!==k):[...w,k];save();render()};
+ $("#dNote").onfocus=()=>{panelSnap=false};
+ $("#dNote").oninput=e=>{if(!panelSnap){snap();panelSnap=true}n.note=e.target.value;save()};
+ $("#dChild").onclick=()=>startEdit(addChild(sel),true);
+ $("#dSib").onclick=()=>startEdit(addSibling(sel),true);
+ $("#dUp").onclick=()=>moveNode(sel,-1);$("#dDown").onclick=()=>moveNode(sel,1);
+ const del=$("#dDel");if(del)del.onclick=()=>delNode(sel);
+}
+function trunc(s,n){s=String(s);return s.length>n?s.slice(0,n-1)+"…":s}
+
+/* ---------- hearing hint ---------- */
+function renderHint(){
+ const l=locate(sel);if(!l){$("#hint").innerHTML="";return}
+ const n=l.node;
+ const sec=n.k?SEC[n.k]:null;
+ const q=(n.q&&n.q.length)?n.q:GENERIC_Q;
+ $("#hint").innerHTML=`<h3>次に聞くこと：${esc(trunc(n.text||"（未入力）",16))}</h3>${sec?`<div class="sub">${esc(sec.sub)}</div>`:""}<ul>${q.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+}
+
+const view=$("#view");
+/* ---------- 区分の印（手でもつけ外しできる） ---------- */
+function toggleWho(id,k){
+ const l=locate(id);if(!l)return;snap();
+ if(k===null)l.node.who=[];
+ else{const w=l.node.who||[];l.node.who=w.includes(k)?w.filter(x=>x!==k):[...w,k]}
+ save();render();
+}
+
+/* ---------- ドラッグで枝を動かす（下につく枝ごと） ---------- */
+let drag=null;
+const canDrop=(id,tid)=>id!==tid&&id!==S.root.id&&!pathOf(tid).some(n=>n.id===id);
+function clearDrop(){document.querySelectorAll(".drop-in,.drop-before,.drop-after").forEach(e=>e.classList.remove("drop-in","drop-before","drop-after"))}
+function doMove(id,tid,zone){
+ const l=locate(id),t=locate(tid);if(!l||!t||!canDrop(id,tid))return;
+ snap();
+ l.parent.kids.splice(l.index,1);
+ if(zone==="in"||!t.parent){t.node.kids.push(l.node);t.node.col=false}
+ else{const j=t.parent.kids.indexOf(t.node);t.parent.kids.splice(zone==="before"?j:j+1,0,l.node)}
+ sel=id;S.demo=false;save();render();scrollSel();
+}
+function autoscroll(e){
+ const r=$("#view").getBoundingClientRect(),v=$("#view");
+ if(e.clientY<r.top+50)v.scrollTop-=22;else if(e.clientY>r.bottom-50)v.scrollTop+=22;
+ if(e.clientX<r.left+50)v.scrollLeft-=22;else if(e.clientX>r.right-50)v.scrollLeft+=22;
+}
+view.addEventListener("dragstart",e=>{
+ const nd=e.target.closest&&e.target.closest(".nd");
+ if(!nd||editing||nd.dataset.id===S.root.id){e.preventDefault();return}
+ drag=nd.dataset.id;e.dataTransfer.effectAllowed="move";
+ try{e.dataTransfer.setData("text/plain",drag)}catch(_){}
+ setTimeout(()=>nd.classList.add("dragging"),0);
+});
+view.addEventListener("dragover",e=>{
+ if(!drag)return;autoscroll(e);
+ const nd=e.target.closest(".nd");if(!nd){return}
+ const tid=nd.dataset.id;
+ if(!canDrop(drag,tid)){clearDrop();return}
+ e.preventDefault();e.dataTransfer.dropEffect="move";
+ const r=nd.getBoundingClientRect(),fy=(e.clientY-r.top)/r.height;
+ let zone=fy<.25?"before":fy>.75?"after":"in";if(tid===S.root.id)zone="in";
+ clearDrop();nd.classList.add("drop-"+zone);nd.dataset.zone=zone;
+});
+view.addEventListener("drop",e=>{
+ const nd=e.target.closest(".nd");if(!nd||!drag)return;
+ e.preventDefault();const id=drag,zone=nd.dataset.zone||"in";drag=null;clearDrop();doMove(id,nd.dataset.id,zone);
+});
+view.addEventListener("dragend",()=>{drag=null;clearDrop();document.querySelectorAll(".dragging").forEach(e=>e.classList.remove("dragging"))});
+
+/* ---------- events: map ---------- */
+view.addEventListener("click",e=>{
+ const tg=e.target.closest("[data-tg]");
+ if(tg){e.stopPropagation();const l=locate(tg.dataset.tg);if(l){l.node.col=!l.node.col;save();render();}return}
+ const nd=e.target.closest(".nd");
+ if(nd){if(editing&&editing.id===nd.dataset.id)return;endEdit(true);setSel(nd.dataset.id,true)}
+});
+view.addEventListener("dblclick",e=>{const nd=e.target.closest(".nd");if(nd&&!e.target.closest("[data-tg]"))startEdit(nd.dataset.id,false)});
+document.addEventListener("keydown",e=>{
+ if(editing)return;
+ const tag=e.target.tagName;
+ if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||e.target.isContentEditable)return;
+ if(document.querySelector(".overlay:not([hidden])"))return;
+ const mod=e.metaKey||e.ctrlKey;
+ if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redoIt():undo();return}
+ if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();redoIt();return}
+ if(mod||tag==="BUTTON")return;
+ const l=locate(sel);if(!l)return;
+ const kb=k=>{e.preventDefault();k()};
+ switch(e.key){
+  case "1":kb(()=>toggleWho(sel,"self"));break;
+  case "2":kb(()=>toggleWho(sel,"ai"));break;
+  case "3":kb(()=>toggleWho(sel,"anyone"));break;
+  case "0":kb(()=>toggleWho(sel,null));break;
+  case "Enter":kb(()=>startEdit(addSibling(sel),true));break;
+  case "Tab":kb(()=>startEdit(addChild(sel),true));break;
+  case "F2":kb(()=>startEdit(sel,false));break;
+  case "Delete":case "Backspace":kb(()=>delNode(sel));break;
+  case " ":kb(()=>{if(l.node.kids.length){l.node.col=!l.node.col;save();render()}});break;
+  case "ArrowUp":if(e.altKey)kb(()=>moveNode(sel,-1));else kb(()=>{const s=l.parent&&l.parent.kids[l.index-1];if(s)setSel(s.id)});break;
+  case "ArrowDown":if(e.altKey)kb(()=>moveNode(sel,1));else kb(()=>{const s=l.parent&&l.parent.kids[l.index+1];if(s)setSel(s.id)});break;
+  case "ArrowLeft":kb(()=>{if(l.parent)setSel(l.parent.id)});break;
+  case "ArrowRight":kb(()=>{if(l.node.kids.length){if(l.node.col){l.node.col=false;save();render()}setSel(l.node.kids[0].id)}});break;
+ }
+});
+$("#mtool").onclick=e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const a=b.dataset.act;
+ if(a==="child")startEdit(addChild(sel),true);
+ else if(a==="sib")startEdit(addSibling(sel),true);
+ else if(a==="edit")startEdit(sel,false);
+ else if(a==="del"){delNode(sel);view.focus()}
+ else if(a==="undo"){undo();view.focus()}else if(a==="redo"){redoIt();view.focus()}
+ else if(a.startsWith("w-")){toggleWho(sel,a==="w-none"?null:a.slice(2));view.focus()}
+ else if(a==="org")orgPropose();
+ else if(a==="orgback")orgRestore();
+ else if(a==="expand"){walk(n=>{n.col=false});save();render()}
+ else if(a==="zin"){S.zoom=Math.min(1.6,Math.round(((S.zoom||1)+0.1)*10)/10);save();render()}
+ else if(a==="zout"){S.zoom=Math.max(0.5,Math.round(((S.zoom||1)-0.1)*10)/10);save();render()}
+};
+$("#issueSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.issue=b.dataset.issue;save();render()};
+const SYS=["目標・理想の状態","現在の状態・悩み","事業","フロントオフィス","バックオフィス"];
+function hasContent(){let c=!!(S.root.text||S.transcript);walk(n=>{if(n.id!==S.root.id&&n.text&&!SYS.includes(n.text))c=true});return c}
+$("#newBtn").onclick=()=>{const b=$("#newBtn");
+ if(hasContent()&&b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="もう一度押すと今の内容を消します";setTimeout(()=>{b.dataset.arm="";b.textContent="新規ヒアリングを始める"},4000);return}
+ b.dataset.arm="";b.textContent="新規ヒアリングを始める";
+ snapNow().then(()=>{S=blank();hist=[];redo=[];sel=S.root.id;$("#tx").value="";PS.lastKey="";save();render();setTimeout(()=>startEdit(S.root.id,false),0)})};
+
+/* ---------- data export / import ---------- */
+$("#dataClose").onclick=()=>{$("#dataPanel").hidden=true};
+$("#dataCopy").onclick=()=>{const tx=$("#dataTx");tx.value=JSON.stringify(S);tx.select();
+ (navigator.clipboard?navigator.clipboard.writeText(tx.value):Promise.reject()).then(()=>{$("#dataMsg").textContent="コピーしました"},()=>{$("#dataMsg").textContent="選択済みです。Ctrl+C（Macは⌘+C）でコピーしてください"})};
+$("#dataLoad").onclick=()=>{
+ try{const s=JSON.parse($("#dataTx").value);
+  if(!s||!s.root||!Array.isArray(s.root.kids))throw 0;
+  snapNow().then(()=>{loadState(s);$("#dataPanel").hidden=true});
+ }catch(e){$("#dataMsg").textContent="読み込めませんでした。書き出したデータ全体を貼り付けてください"}
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#dataPanel").hidden=true;$("#orgPanel").hidden=true;$("#sharePanel").hidden=true}});
+
+/* ---------- transcript ---------- */
+function appendTx(text){
+ if(!text)return;
+ const tx=$("#tx");S.transcript+=(S.transcript&&!/\n$/.test(S.transcript)?"\n":"")+text;S.demo=false;
+ tx.value=S.transcript;tx.scrollTop=tx.scrollHeight;save();schedule();
+}
+$("#tx").oninput=e=>{S.transcript=e.target.value;if(S.done>S.transcript.length)S.done=S.transcript.length;S.demo=false;save();schedule()};
+
+/* ---------- AI: 話した内容をマップへ（公開ページのみ） ---------- */
+const ISSUE_TXT={time:"経営者が時間をつくり、本人にしかできない仕事に集中して事業をスケールさせること",sales:"売上を伸ばすこと（売上に直結する本人の時間を増やし、その他を手放すこと）"};
+function outline(){
+ const out=[];walk((n,d)=>{if(out.length<600)out.push("  ".repeat(d)+`[${n.id}] ${n.text||"（空欄）"}${(n.who||[]).length?`（${n.who.map(k=>WHO[k]).join("・")}）`:""}`)});return out.join("\n");
+}
+function schedule(){
+ if(!IS_ART||!sample||!$("#auto").checked)return;
+ clearTimeout(timer);timer=setTimeout(()=>run(false),3500);
+ if(!maxTimer)maxTimer=setTimeout(()=>run(false),15000);
+}
+async function run(manual){
+ clearTimeout(timer);clearTimeout(maxTimer);maxTimer=null;
+ if(!IS_ART||!sample)return;
+ if(busy){again=true;return}
+ const text=S.transcript.slice(S.done).trim();
+ if(text.length<(manual?6:20)){if(manual)$("#runState").textContent="新しい発言がまだありません";return}
+ busy=true;again=false;$("#runBtn").disabled=true;$("#runState").textContent="聞いた内容をマップに反映しています…";
+ const end=S.transcript.length;
+ ensureSections();
+ const ctx=S.transcript.slice(Math.max(0,S.done-300),S.done).trim();
+ const prompt=`あなたは、経営者向けコンサルタントのヒアリングに同席して、話した内容をリアルタイムでマインドマップに書き足すアシスタントです。新しい発言を、既存のマップの適切な場所に追加してください。
+
+【現在のマップ】（インデントが階層。[ ] の中は ID。「（空欄）」は、まだ名前の入っていない場所）
+${outline()}
+
+【3つの主な枝の ID】
+目標・理想の状態: ${secNode("goal").id}
+現在の状態・悩み: ${secNode("pain").id}
+事業: ${secNode("biz").id}
+
+【追加のルール】
+1. 目標・理想の状態の下に、経営者が「こうなりたい」と語ったことを追加する。
+2. 現在の状態・悩みの下に、本人の体感や悩み（例：時間が全体的に取れない）を追加する。
+3. 事業の下は、事業ごとに1つのノード。各事業の下には「フロントオフィス」（お客様と接点を持ち、売るまで）と「バックオフィス」（商品やサービスを届ける、事務、お金など、裏側）の2つがある。
+4. フロントオフィスとバックオフィスの下には、「集客・営業」「経理」のような分野の分類ノードは作らない。分類は、全部聞き終えたあとに人が行う。実際にやっていること（活動・業務）を、その下に直接並べる。
+5. 同じテーマの活動は、1つのテーマノードにまとめる。たとえば「セミナーを作る」のように、成果物や目的で1つにまとめ、その子ノードに工程を、時間の流れ（作業の順番）どおりに並べる。例：構成を作る → 台本の肉付け → 収録 → 編集 → 配信サイトにアップ。
+6. 似た内容・同じ内容の別名（例：台本の制作と台本の設計）は、別々に作らず1つにまとめる。既にあるノードと同じ内容は追加しない。ただし、要約しすぎて内容を欠落させない。語られた手順・条件・理由・時間・頻度は、子ノードとして短い言葉で残す。
+7. 新しい工程が、既存の工程の途中に入る場合は、after に直前の兄弟ノードの ID を書いて順番を合わせる。末尾なら after は省略する。after には、既存ノードの ID か、同じ出力のより前にある ref を書ける。
+8. who（区分）は、これ以上分解しない、いちばん細かい行動のノードだけに付ける。テーマノードや、子を持つノードには付けない（空の配列にする）。値は self=本人にしかできない（人脈、顔、関係値が必要。最終判断。AIとの壁打ちで構成を決める、など）、ai=AIや自動化で代替できる、anyone=手順があれば本人以外の誰でもできる、の3つ。AIでも誰でもでもできるときは両方を配列に入れてよい。語られた内容から区分が判断できないときは付けない。
+9. 事業について：基本は、今の話は1つの事業の話として扱う。同じ内容の話を、複数の事業に分けない。話の中で、別の事業だとはっきり語られたときだけ、事業ノードを増やす。
+10. 事業名が空欄の事業ノードがあり、話から事業名が分かったら、set でその空欄ノードに名前を入れる（空欄のノードにだけ使える）。事業名がまだ分からないうちの内容は、先頭の事業ノードの下に追加してよい。新しい事業が必要で空欄が無いときは、事業ノードを add で作る（フロントオフィスとバックオフィスも一緒に作る）。
+11. 発言に根拠のあるものだけを追加する。推測で増やさない。会話には複数人の発言が混ざっている。聞き手のコンサルタントの発言は対象にしない。
+12. 追加も名前入れも無ければ、add と set は空にする。
+
+【主な課題】${ISSUE_TXT[S.issue]}
+
+${ctx?`【直前の発言（参考。ここは追加済み）】\n${ctx}\n\n`:""}【新しい発言】
+${text}
+
+次のJSONだけを返してください。parent は、既存ノードの ID か、同じ出力のより前にある ref。親は必ず子より先に書く。quote は根拠にした発言の短い引用（30字以内）。\n{"set":[{"id":"","text":""}],"add":[{"ref":"a1","parent":"","after":"","text":"","who":[],"quote":""}]}`;
+ try{
+  const r=await sample.json(prompt,{cache:false});
+  snap();
+  const idx=new Map();walk(n=>idx.set(n.id,n));
+  const refs=new Map();let added=0,firstId=null;
+  ((r&&r.set)||[]).forEach(op=>{
+   const n=op&&idx.get(op.id);const t=String(op&&op.text||"").trim().slice(0,40);
+   if(n&&!n.text&&t&&n.id!==S.root.id){n.text=t;fresh.add(n.id);added++;if(!firstId)firstId=n.id}
+  });
+  ((r&&r.add)||[]).forEach(op=>{
+   if(!op)return;
+   const parent=idx.get(op.parent)||refs.get(op.parent);if(!parent)return;
+   const text=String(op.text||"").trim().slice(0,60);if(!text)return;
+   const who=(Array.isArray(op.who)?op.who:(op.who?[op.who]:[])).filter(k=>WHO[k]);
+   const ex=parent.kids.find(k=>similar(k.text,text,5));
+   if(ex){if(op.ref)refs.set(op.ref,ex);if(who.length&&!(ex.who||[]).length&&!ex.kids.length)ex.who=who;return}
+   const n=N(text,[],{who,quote:String(op.quote||"").slice(0,60)});
+   const afterId=op.after?((refs.get(op.after)||{}).id||op.after):null;const ai=afterId?parent.kids.findIndex(k=>k.id===afterId):-1;
+   if(ai>=0)parent.kids.splice(ai+1,0,n);else parent.kids.push(n);
+   if((parent.who||[]).length)parent.who=[]; /* 子ができた親は、区分を外す（細かい方につける） */
+   idx.set(n.id,n);if(op.ref)refs.set(op.ref,n);
+   fresh.add(n.id);added++;if(!firstId)firstId=n.id;
+   pathOf(n.id).forEach(p=>{p.col=false});
+  });
+  if(!added)hist.pop();
+  S.demo=false;S.done=end;fails=0;save();
+  $("#runState").textContent=added?`${added}件をマップに追加しました`:"新しく追加するものはありませんでした";
+  render();
+  if(firstId){const el=$(`.nd[data-id="${firstId}"]`);if(el)el.scrollIntoView({block:"center",inline:"center",behavior:"smooth"})}
+  setTimeout(()=>{fresh.clear();document.querySelectorAll(".nd.fresh").forEach(e=>e.classList.remove("fresh"))},3200);
+ }catch(err){
+  $("#runState").textContent=err&&err.code==="not_granted"?"AIの利用が許可されていません。手でマップに追加できます":err&&err.code==="rate_limited"?"少し待ってから、もう一度反映します":"反映に失敗しました。もう一度試します。続くときは手で追加してください";
+  fails++;if(err&&err.code==="rate_limited"&&fails<4)again=true;
+ }finally{
+  busy=false;$("#runBtn").disabled=!sample;
+  if(fails<3&&(again||S.transcript.length-S.done>=20)&&$("#auto").checked){again=false;setTimeout(()=>schedule(),2500)}
+  else if(fails>=3){$("#runState").textContent="自動反映を止めました。手でマップに追加するか、「今すぐ反映」を押してください";fails=0}
+ }
+}
+$("#runBtn").onclick=()=>run(true);
+
+/* ---------- AI: 整理案（参考。適用しても元に戻せる） ---------- */
+let orgProp=null;
+async function orgPropose(){
+ if(!IS_ART||!sample||busy)return;
+ const l=locate(sel);if(!l)return;const target=l.node,kids=target.kids;
+ if(kids.length<3){$("#runState").textContent="整理したい枝を選んでください。中に項目が3つ以上ある枝（例：バックオフィス）が対象です";return}
+ busy=true;$("#orgBtn").disabled=true;$("#runState").textContent="整理案を作っています…";
+ const items=kids.map(k=>({id:k.id,text:k.text,children:k.kids.slice(0,6).map(x=>x.text),childCount:k.kids.length}));
+ const prompt=`あなたは、経営者向けコンサルタントの棚卸しアシスタントです。マインドマップのある枝（「${target.text||"名前なし"}」）の直下にある項目を、分野ごとに束ねる案を出してください。これは人が参考にするための案で、誤って整理すると困るので、慎重に行います。
+
+【項目】
+${JSON.stringify(items)}
+
+【ルール】
+- 項目の名前は変えない。項目を消さない。足さない。
+- 同じ分野にまとまると確信できる項目だけを、グループにする。迷う項目は ungrouped（そのまま）にする。
+- 1つのグループには2つ以上の項目を入れる。1つの項目は、1つのグループにだけ入れる。
+- グループ名は、10字以内の分野名（例：集客・営業、広報・発信、経理）。
+- 似た内容・重複していそうな項目の組があれば、dupes に ID の組と短い理由を書く（これは参考で、自動では統合しない）。
+
+次のJSONだけを返してください。
+{"groups":[{"name":"","ids":[""]}],"ungrouped":[""],"dupes":[{"ids":["",""],"why":""}]}`;
+ try{
+  const r=await sample.json(prompt,{cache:false,modelTier:"complex"});
+  const valid=new Set(kids.map(k=>k.id)),used=new Set();
+  const groups=((r&&r.groups)||[]).map(g=>({name:String(g&&g.name||"").trim().slice(0,12),ids:((g&&g.ids)||[]).filter(id=>valid.has(id)&&!used.has(id)&&(used.add(id),true))})).filter(g=>g.name&&g.ids.length>=2);
+  const dupes=((r&&r.dupes)||[]).map(d=>({ids:((d&&d.ids)||[]).filter(id=>valid.has(id)),why:String(d&&d.why||"").slice(0,60)})).filter(d=>d.ids.length>=2);
+  if(!groups.length&&!dupes.length){$("#runState").textContent="いまの項目では、束ねる案はありませんでした";return}
+  orgProp={targetId:target.id,groups,dupes};
+  const name=id=>esc((kids.find(k=>k.id===id)||{}).text||"");
+  $("#orgBody").innerHTML=`<p class="status">対象：${esc(target.text||"（名前なし）")} の直下の ${kids.length} 項目</p>`+
+   (groups.length?groups.map(g=>`<div class="og"><b>${esc(g.name)}</b><ul>${g.ids.map(id=>`<li>${name(id)}</li>`).join("")}</ul></div>`).join(""):`<p class="status">束ねる案はありません</p>`)+
+   (dupes.length?`<div class="og"><b>参考：同じ内容かもしれない項目</b>（自動では統合しません）<ul>${dupes.map(d=>`<li>${d.ids.map(name).join(" ／ ")}${d.why?`：${esc(d.why)}`:""}</li>`).join("")}</ul></div>`:"");
+  $("#orgApply").hidden=!groups.length;$("#orgPanel").hidden=false;$("#runState").textContent="";
+ }catch(err){$("#runState").textContent="整理案を作れませんでした。もう一度試してください"}
+ finally{busy=false;$("#orgBtn").disabled=false}
+}
+$("#orgApply").onclick=()=>{
+ const p=orgProp;$("#orgPanel").hidden=true;if(!p)return;
+ const l=locate(p.targetId);if(!l)return;const target=l.node;
+ S.preOrg=JSON.stringify(S.root);snap();
+ p.groups.forEach(g=>{
+  const members=target.kids.filter(k=>g.ids.includes(k.id));if(members.length<2)return;
+  const first=target.kids.indexOf(members[0]);
+  const gn=N(g.name,members);target.kids=target.kids.filter(k=>!members.includes(k));
+  target.kids.splice(first,0,gn);fresh.add(gn.id);
+ });
+ orgProp=null;target.col=false;save();render();
+ $("#runState").textContent="整理を適用しました。「整理前に戻す」で元に戻せます";
+ setTimeout(()=>{fresh.clear();document.querySelectorAll(".nd.fresh").forEach(e=>e.classList.remove("fresh"))},3200);
+};
+$("#orgClose").onclick=()=>{$("#orgPanel").hidden=true;orgProp=null};
+function orgRestore(){
+ const b=$("#orgRestore");
+ if(!S.preOrg)return;
+ if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="もう一度押すと戻します（整理後の変更も消えます）";setTimeout(()=>{b.dataset.arm="";b.textContent="整理前に戻す"},5000);return}
+ b.dataset.arm="";b.textContent="整理前に戻す";
+ snap();S.root=JSON.parse(S.preOrg);S.preOrg=null;ensureSel();save();render();
+ $("#runState").textContent="整理前の状態に戻しました";
+}
+
+/* ---------- 公開ページ：音声入力（dictation） ---------- */
+function setDictBtn(){const b=$("#micBtn");b.innerHTML=listening?`<span class="rec"></span>録音を止める`:"録音開始";$("#micState").textContent=listening?"聞き取り中。話した内容は自動でマップに入ります":"押すだけで、話した内容がマップに入っていきます。音声そのものは保存されません（保存したいときはローカル版）"}
+
+/* ---------- ローカル版：録音（ネットなしで動く） ---------- */
+const REC={rec:null,stream:null,q:Promise.resolve(),tick:null,sr:null,srWant:false,srErr:"",wake:null};
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const st=(n,m)=>DB.transaction(n,m).objectStore(n);
+function dbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open("tanaoroshi-rec",2);
+ r.onupgradeneeded=()=>{const d=r.result;
+  if(!d.objectStoreNames.contains("sessions"))d.createObjectStore("sessions",{keyPath:"id"});
+  if(!d.objectStoreNames.contains("chunks")){const c=d.createObjectStore("chunks",{autoIncrement:true});c.createIndex("s","s")}
+  if(!d.objectStoreNames.contains("snaps"))d.createObjectStore("snaps",{keyPath:"t"});
+  if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv",{keyPath:"k"})};
+ r.onsuccess=()=>{DB=r.result;res()};r.onerror=()=>rej(r.error)})}
+const mmss=ms=>{const s=Math.floor(ms/1000);return pad(Math.floor(s/60))+":"+pad(s%60)};
+const dstr=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+async function recStart(){
+ const b=$("#micBtn");
+ try{REC.stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch(e){$("#micState").textContent="マイクを使えませんでした。ブラウザのマイク許可を確認してください";return}
+ const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+ const mr=new MediaRecorder(REC.stream,mime?{mimeType:mime}:undefined);
+ const meta={id:"r"+Date.now(),start:Date.now(),mime:mr.mimeType||mime||"audio/webm",ms:0,n:0,ended:false};
+ try{await rq(st("sessions","readwrite").put(meta))}catch(e){$("#micState").textContent="録音の保存先を開けませんでした。録音は続けますが、保存されない可能性があります"}
+ REC.rec={mr,meta,lastSave:Date.now(),err:false};REC.q=Promise.resolve();
+ mr.ondataavailable=e=>{
+  if(!e.data||!e.data.size)return;
+  REC.q=REC.q.then(async()=>{try{meta.n++;meta.ms=Date.now()-meta.start;await rq(st("chunks","readwrite").add({s:meta.id,n:meta.n,b:e.data}));await rq(st("sessions","readwrite").put(meta));if(REC.rec){REC.rec.lastSave=Date.now();REC.rec.err=false}}catch(err){if(REC.rec)REC.rec.err=true}});
+ };
+ mr.onstop=()=>{REC.q=REC.q.then(async()=>{meta.ended=true;meta.ms=Date.now()-meta.start;try{await rq(st("sessions","readwrite").put(meta))}catch(e){}recListRender();copyRecToFolder(meta)})};
+ mr.start(4000);
+ try{if(navigator.wakeLock)REC.wake=await navigator.wakeLock.request("screen")}catch(e){}
+ startSR();
+ b.innerHTML=`<span class="rec"></span>録音を止める`;
+ REC.tick=setInterval(recTick,500);recTick();
+}
+function recTick(){
+ const r=REC.rec;if(!r)return;
+ const ago=Math.round((Date.now()-r.lastSave)/1000);
+ $("#recInfo").innerHTML=`<span class="recdot">● 録音中 ${mmss(Date.now()-r.meta.start)}</span>　`+(r.err?"保存に失敗しています。いったん録音を止めて、下の一覧を確認してください":`${ago}秒前に保存済み`)+(REC.srErr?`<br>${esc(REC.srErr)}`:"");
+}
+async function recStop(){
+ const r=REC.rec;if(!r)return;
+ REC.srWant=false;try{REC.sr&&REC.sr.stop()}catch(e){}
+ clearInterval(REC.tick);
+ try{r.mr.state!=="inactive"&&r.mr.stop()}catch(e){}
+ if(REC.stream)REC.stream.getTracks().forEach(t=>t.stop());
+ try{REC.wake&&await REC.wake.release()}catch(e){}
+ REC.rec=null;REC.stream=null;
+ $("#micBtn").textContent="録音開始";$("#partial").textContent="";
+ $("#recInfo").textContent="録音を保存しました。下の「保存済みの録音」からダウンロードできます";
+ $("#recList").open=true;
+}
+function startSR(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){REC.srErr="この環境ではリアルタイムの文字起こしを使えません。録音だけ行います";return}
+ REC.srWant=true;REC.srErr="";
+ const go=()=>{
+  if(!REC.srWant)return;
+  const sr=new SR();REC.sr=sr;sr.lang="ja-JP";sr.continuous=true;sr.interimResults=true;
+  let delay=400;
+  sr.onresult=e=>{REC.srErr="";let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)appendTx(x[0].transcript.trim());else interim+=x[0].transcript}$("#partial").textContent=interim};
+  sr.onerror=e=>{if(e.error==="network"){REC.srErr="ネットにつながっていないため、文字起こしは止まっています。録音は続いています";delay=10000}else if(e.error==="not-allowed"||e.error==="service-not-allowed"){REC.srErr="文字起こしは使えません。録音は続いています";REC.srWant=false}};
+  sr.onend=()=>{if(REC.srWant)setTimeout(go,delay)};
+  try{sr.start()}catch(e){}
+ };
+ go();
+}
+async function recListRender(){
+ if(!DB)return;
+ const all=await rq(st("sessions","readonly").getAll());
+ all.sort((a,b)=>b.start-a.start);
+ $("#recItems").innerHTML=all.length?all.map(m=>`<div class="rec-i"><span>${dstr(m.start)}　${mmss(m.ms)}${m.ended?"":"（録音が途中で止まった可能性）"}</span><button class="btn sm" data-dl="${m.id}" type="button">ダウンロード</button><button class="btn sm" data-rm="${m.id}" type="button">削除</button></div>`).join(""):`<div class="status">まだありません</div>`;
+ $("#recList").hidden=false;
+}
+function recChunks(id){
+ return new Promise((res,rej)=>{const out=[];const r=st("chunks","readonly").index("s").openCursor(IDBKeyRange.only(id));
+  r.onsuccess=()=>{const c=r.result;if(c){out.push(c.value);c.continue()}else{out.sort((a,b)=>a.n-b.n);res(out)}};r.onerror=()=>rej(r.error)})
+}
+$("#recItems").onclick=async e=>{
+ const dl=e.target.closest("[data-dl]"),rm=e.target.closest("[data-rm]");
+ if(dl){
+  const m=await rq(st("sessions","readonly").get(dl.dataset.dl));const ch=await recChunks(m.id);
+  const blob=new Blob(ch.map(c=>c.b),{type:m.mime});
+  const ext=/mp4/.test(m.mime)?"m4a":"webm";const d=new Date(m.start);
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`ヒアリング_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ }
+ if(rm){
+  if(rm.dataset.arm!=="1"){rm.dataset.arm="1";rm.textContent="もう一度押すと消します";setTimeout(()=>{rm.dataset.arm="";rm.textContent="削除"},4000);return}
+  const id=rm.dataset.rm;
+  if(REC.rec&&REC.rec.meta.id===id)return;
+  await new Promise(res=>{const t=DB.transaction(["chunks","sessions"],"readwrite");const idx=t.objectStore("chunks").index("s").openKeyCursor(IDBKeyRange.only(id));
+   idx.onsuccess=()=>{const c=idx.result;if(c){t.objectStore("chunks").delete(c.primaryKey);c.continue()}};t.objectStore("sessions").delete(id);t.oncomplete=res;t.onerror=res});
+  recListRender();
+ }
+};
+window.addEventListener("beforeunload",e=>{if(REC.rec){e.preventDefault();e.returnValue=""}});
+function netShow(){$("#netState").textContent=navigator.onLine?"ネット：接続中":"ネット：なし（録音と手入力は使えます）"}
+window.addEventListener("online",netShow);window.addEventListener("offline",netShow);netShow();
+
+/* ---------- 保存の実装 ---------- */
+const countNodes=()=>{let c=0;walk(()=>c++);return c};
+const contentKey=()=>JSON.stringify([S.root,S.transcript]);
+async function snapNow(){
+ if(!DB)return;
+ try{
+  const key=contentKey();if(key===PS.lastKey)return;PS.lastKey=key;
+  await rq(st("snaps","readwrite").put({t:Date.now(),n:countNodes(),json:JSON.stringify(S)}));
+  const keys=await rq(st("snaps","readonly").getAllKeys());
+  if(keys.length>200)for(const k of keys.slice(0,keys.length-200))await rq(st("snaps","readwrite").delete(k));
+ }catch(e){}
+}
+const kvPut=(k,v)=>rq(st("kv","readwrite").put({k,v}));
+const kvGet=async k=>{const r=await rq(st("kv","readonly").get(k));return r&&r.v};
+const stamp=t=>{const d=new Date(t);return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`};
+const when=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+async function putFile(dir,name,data){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(data);await w.close()}
+function outlineTextForFolder(){return outlineText({notes:true})}
+async function writeFolder(json){
+ if(!PS.dir||PS.perm!=="granted")return;
+ try{
+  await putFile(PS.dir,"業務棚卸し_最新.json",json);
+  await putFile(PS.dir,"業務棚卸し_最新.txt",outlineTextForFolder());
+  if(Date.now()-PS.bkAt>5*60*1000){
+   const bd=await PS.dir.getDirectoryHandle("バックアップ",{create:true});
+   await putFile(bd,`バックアップ_${stamp(Date.now())}.json`,json);PS.bkAt=Date.now();
+   const names=[];for await(const [n] of bd.entries())names.push(n);
+   names.sort();if(names.length>150)for(const n of names.slice(0,names.length-150))await bd.removeEntry(n);
+  }
+  PS.err="";
+ }catch(e){PS.err="保存フォルダに書き込めませんでした（フォルダの場所が変わった、または許可が切れた可能性があります）";PS.perm="lost"}
+}
+async function flush(){
+ if(!PS.dirty)return;PS.dirty=false;
+ const json=JSON.stringify(S);
+ await writeFolder(json);
+ PS.last=Date.now();showSave();renderBanner();
+}
+async function flushNow(){clearTimeout(PS.timer);PS.dirty=true;await flush()}
+function showSave(){
+ const el=$("#saveState");if(!el)return;
+ const t=PS.last?new Date(PS.last):null,ts=t?`${pad(t.getHours())}:${pad(t.getMinutes())}`:"";
+ let cls="warn",txt;
+ if(!PS.ls&&!(PS.dir&&PS.perm==="granted")){cls="bad";txt="保存できていません（クリック）"}
+ else if(PS.err){cls="bad";txt="フォルダへの保存に問題があります（クリック）"}
+ else if(PS.dir&&PS.perm==="granted"){cls="ok";txt=`自動保存 ${ts||"—"}　保存先：${PS.dir.name}`}
+ else if(PS.dir){cls="warn";txt="保存フォルダにつなぎ直してください（クリック）"}
+ else{cls=FS_OK?"warn":"ok";txt=`自動保存 ${ts||"—"}　このブラウザ内`+(FS_OK?"　フォルダを選ぶと安心です（クリック）":"")}
+ el.className="savechip "+cls;el.textContent=txt;
+}
+function renderBanner(){
+ const b=$("#banner");if(!b)return;
+ if(!FS_OK||PS.dismissed&&!PS.err&&(!PS.dir||PS.perm==="granted")){b.hidden=true;return}
+ if(PS.err){b.hidden=false;b.innerHTML=`<span><b>保存に問題があります。</b>${esc(PS.err)}</span><button class="btn sm primary" id="bnFix" type="button">保存フォルダを選び直す</button>`;$("#bnFix").onclick=pickFolder;return}
+ if(PS.dir&&PS.perm!=="granted"){b.hidden=false;b.innerHTML=`<span><b>保存フォルダにつなぎ直します。</b>「${esc(PS.dir.name)}」フォルダへの自動保存を、また始めます（1クリック）。</span><button class="btn sm primary" id="bnConnect" type="button">つなぐ</button><button class="btn sm" id="bnLater" type="button">あとで</button>`;
+  $("#bnConnect").onclick=connectFolder;$("#bnLater").onclick=()=>{PS.dismissed=true;renderBanner()};return}
+ if(!PS.dir){b.hidden=false;b.innerHTML=`<span><b>パソコンの中にも、自動で保存しましょう。</b>フォルダを1回選ぶだけです（例：デスクトップに「業務棚卸し」という新しいフォルダを作って選ぶ）。ここに、最新の内容と日付つきのバックアップが自動で入ります。</span><button class="btn sm primary" id="bnPick" type="button">保存フォルダを選ぶ</button><button class="btn sm" id="bnLater" type="button">あとで</button>`;
+  $("#bnPick").onclick=pickFolder;$("#bnLater").onclick=()=>{PS.dismissed=true;renderBanner()};return}
+ b.hidden=true;
+}
+async function readFolderLatest(dir){
+ try{const fh=await dir.getFileHandle("業務棚卸し_最新.json");const f=await fh.getFile();const o=JSON.parse(await f.text());if(o&&o.root&&Array.isArray(o.root.kids))return o}catch(e){}return null;
+}
+async function attachDir(h){
+ PS.dir=h;PS.perm="granted";PS.err="";PS.dismissed=false;
+ try{await kvPut("dir",h)}catch(e){}
+ const ex=await readFolderLatest(h);
+ const localEmpty=!hasContent();
+ if(ex&&((ex.savedAt||0)>(S.savedAt||0)+2000||localEmpty)&&JSON.stringify(ex.root)!==JSON.stringify(S.root)){
+  PS.offer=ex;
+  $("#ofBody").textContent=`「${h.name}」フォルダに、${ex.savedAt?when(ex.savedAt):"前回"}の内容があります。読み込みますか？`;
+  $("#offerPanel").hidden=false;
+ }else{await flushNow()}
+ showSave();renderBanner();renderSaveDlg();
+}
+async function pickFolder(){
+ try{const h=await window.showDirectoryPicker({id:"tanaoroshi",mode:"readwrite",startIn:"desktop"});await attachDir(h)}
+ catch(e){if(e&&e.name!=="AbortError"){PS.err="フォルダを選べませんでした"}}
+ showSave();renderBanner();renderSaveDlg();
+}
+async function connectFolder(){
+ try{
+  const p=await PS.dir.requestPermission({mode:"readwrite"});
+  if(p==="granted")await attachDir(PS.dir);
+ }catch(e){PS.err="フォルダにつなげませんでした。フォルダを選び直してください"}
+ showSave();renderBanner();renderSaveDlg();
+}
+$("#ofLoad").onclick=async()=>{
+ const ex=PS.offer;$("#offerPanel").hidden=true;if(!ex)return;
+ await snapNow();loadState(ex);PS.offer=null;await flushNow();
+};
+$("#ofKeep").onclick=async()=>{
+ $("#offerPanel").hidden=true;
+ try{ /* フォルダの前の内容は消さずに残す */
+  const ex=PS.offer;if(ex){const bd=await PS.dir.getDirectoryHandle("バックアップ",{create:true});await putFile(bd,`以前のデータ_${stamp(Date.now())}.json`,JSON.stringify(ex))}
+ }catch(e){}
+ PS.offer=null;await flushNow();
+};
+function loadState(o){
+ fixWho(o.root);S=o;ensureSections();hist=[];redo=[];sel=S.root.id;$("#tx").value=S.transcript||"";save();render();
+}
+async function copyRecToFolder(m){
+ if(!PS.dir||PS.perm!=="granted"||!DB)return;
+ try{
+  const ch=await recChunks(m.id);const blob=new Blob(ch.map(c=>c.b),{type:m.mime});
+  const rd=await PS.dir.getDirectoryHandle("録音",{create:true});
+  await putFile(rd,`ヒアリング_${stamp(m.start)}.${/mp4/.test(m.mime)?"m4a":"webm"}`,blob);
+ }catch(e){}
+}
+/* 保存と復元の画面 */
+async function renderSaveDlg(){
+ if($("#dataPanel").hidden)return;
+ const t=PS.last?when(PS.last):"—";
+ let st=`<b>いまの状態</b>：変更するたびに、このブラウザの中へ自動で保存しています（最終 ${t}）。`;
+ if(FS_OK){
+  if(PS.dir&&PS.perm==="granted")st+=`<br>さらに、パソコンの「<b>${esc(PS.dir.name)}</b>」フォルダにも自動で保存しています。中に「業務棚卸し_最新.json」と「バックアップ」「録音」が入ります。`;
+  else if(PS.dir)st+=`<br>保存フォルダ「${esc(PS.dir.name)}」につなぎ直す必要があります。`;
+  else st+=`<br>パソコンの中の保存フォルダは、まだ選んでいません。`;
+ }else st+=`<br>このブラウザでは、保存フォルダは使えません。下の履歴と「データの引き継ぎ」で守ります。Chromeでの利用をおすすめします。`;
+ $("#svStatus").innerHTML=st;
+ $("#svFolder").innerHTML=FS_OK?(PS.dir&&PS.perm!=="granted"?`<button class="btn primary" id="svConnect" type="button">保存フォルダにつなぐ</button>`:"")+`<button class="btn ${PS.dir?"":"primary"}" id="svPick" type="button">${PS.dir?"保存フォルダを選び直す":"保存フォルダを選ぶ"}</button>`:"";
+ const c=$("#svConnect");if(c)c.onclick=connectFolder;const p=$("#svPick");if(p)p.onclick=pickFolder;
+ let snaps=[];try{if(DB)snaps=await rq(st("snaps","readonly").getAll())}catch(e){}
+ snaps.sort((a,b)=>b.t-a.t);
+ $("#histList").innerHTML=snaps.length?snaps.slice(0,60).map(x=>`<div class="hi"><span>${when(x.t)}　項目 ${x.n}</span><button class="btn sm" data-restore="${x.t}" type="button">この時点に戻す</button></div>`).join(""):`<div class="hi"><span class="status">履歴は、作業を始めて1分ほどで残り始めます</span></div>`;
+}
+$("#histList").onclick=async e=>{
+ const b=e.target.closest("[data-restore]");if(!b)return;
+ if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="もう一度押すと戻します";setTimeout(()=>{b.dataset.arm="";b.textContent="この時点に戻す"},4000);return}
+ const x=await rq(st("snaps","readonly").get(Number(b.dataset.restore)));if(!x)return;
+ await snapNow();PS.lastKey="";loadState(JSON.parse(x.json));await snapNow();
+ $("#dataPanel").hidden=true;
+};
+function openSave(){$("#dataTx").value=JSON.stringify(S);$("#dataMsg").textContent="";$("#dataPanel").hidden=false;renderSaveDlg()}
+$("#saveBtn").onclick=openSave;$("#saveState").onclick=openSave;
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){flush();snapNow()}});
+window.addEventListener("pagehide",()=>{flush();snapNow()});
+setInterval(()=>{if(PS.dirtySnap){PS.dirtySnap=false;snapNow()}},60000);
+
+/* ---------- 共有・書き出し ---------- */
+const SYS_LABELS=["目標・理想の状態","現在の状態・悩み","事業","フロントオフィス","バックオフィス"];
+function pruneTree(n,opts,isRoot){
+ const kids=n.kids.map(k=>pruneTree(k,opts,false)).filter(Boolean);
+ const text=(n.text||"").trim();
+ if(!isRoot&&!kids.length&&(!text||SYS_LABELS.includes(text)))return null;
+ return {text,who:(n.who||[]).filter(k=>WHO[k]),note:opts.notes?(n.note||""):"",kids};
+}
+function outlineText(opts){
+ const t=pruneTree(S.root,opts,true);const out=[(t.text||"業務棚卸し")+"　整理結果",""];
+ const rec=(n,d)=>{
+  const tag=n.who.length?`【${n.who.map(k=>WHO_S[k]).join("・")}】`:"";
+  out.push("  ".repeat(d)+"- "+(n.text||"（未入力）")+tag+(n.note?`（メモ：${n.note.replace(/\s+/g," ")}）`:""));
+  n.kids.forEach(k=>rec(k,d+1));
+ };
+ t.kids.forEach(k=>rec(k,0));
+ out.push("","【本人】本人にしかできない　【AI】AIでできる　【誰でも】誰でもできる");
+ return out.join("\n");
+}
+function __viewer(D){
+ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const WS={self:"本人",ai:"AI",anyone:"誰でも"};
+ const all=[];let c=0;(function ix(n){n.i=c++;all.push(n);n.col=false;(n.kids||[]).forEach(ix)})(D.root);
+ function bar(n){const w=n.who||[];if(!w.length)return"";const cs=w.map(k=>"var(--"+k+")");const bg=cs.length===1?cs[0]:"linear-gradient(to bottom,"+cs.map((x,i)=>x+" "+(i*100/cs.length)+"% "+((i+1)*100/cs.length)+"%").join(",")+")";return '<i class="wb" style="background:'+bg+'"></i>'}
+ function node(n,d){
+  const bd=(n.who||[]).map(k=>'<span class="bd" style="background:var(--'+k+')">'+WS[k]+'</span>').join("");
+  const tg=n.kids.length?'<button type="button" class="tg'+(n.col?" closed":"")+'" data-i="'+n.i+'">'+(n.col?n.kids.length:"−")+'</button>':"";
+  const nt=n.note?'<span class="nt">'+esc(n.note)+'</span>':"";
+  const nd='<div class="nd d'+Math.min(d,3)+((n.who||[]).length?" tagged":"")+'" style="flex-wrap:wrap;cursor:default">'+bar(n)+'<span class="txt">'+esc(n.text)+'</span>'+bd+tg+nt+'</div>';
+  const kids=n.kids.length&&!n.col?'<div class="kids">'+n.kids.map(k=>node(k,d+1)).join("")+'</div>':"";
+  return '<div class="tn">'+nd+kids+'</div>';
+ }
+ const view=document.getElementById("view");
+ function draw(){view.innerHTML='<div class="tree">'+node(D.root,0)+'</div>'}
+ view.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const n=all[+b.dataset.i];n.col=!n.col;draw()});
+ draw();
+}
+function buildShareHtml(opts){
+ const root=pruneTree(S.root,opts,true);
+ const title=(root.text||"業務棚卸し")+" 整理結果";
+ const d=new Date();const date=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+ const css=document.querySelector("style").textContent;
+ const data=JSON.stringify({root}).replace(/</g,"\\u003c");
+ return `<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#243b6b"><link rel="icon" href="icon-192.png"><title>${esc(title)}</title>
+<style>${css}
+html,body{height:auto}body{display:block}.sharewrap{padding:18px 22px}.view{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}.nt{flex-basis:100%;font-size:11.5px;font-weight:400;opacity:.85}
+@page{size:A3 landscape;margin:8mm}@media print{.view{overflow:visible;border:0}.tg{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head>
+<body><div class="sharewrap"><h1>${esc(title)}</h1>
+<div class="status">作成日：${date}　／　枝の右上の「−」「数字」で、開いたり閉じたりできます</div>
+<div class="legend" style="border:0;padding:6px 0"><span><i class="sw self"></i>本人にしかできない</span><span><i class="sw ai"></i>AIでできる</span><span><i class="sw anyone"></i>誰でもできる</span></div>
+<div class="view" id="view"></div></div>
+<script>(${__viewer.toString()})(${data});<\/script></body></html>`;
+}
+let DL=null;
+async function saveFile(name,text){
+ if(DL){await DL.save({filename:name,data:text});return}
+ const blob=new Blob([text],{type:"text/html;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+$("#shareBtn").onclick=()=>{endEdit(true);$("#shMsg").textContent="";$("#sharePanel").hidden=false;$("#shPrintBox").hidden=IS_ART;$("#shFile").hidden=IS_ART&&!DL};
+$("#shClose").onclick=()=>{$("#sharePanel").hidden=true};
+$("#shFile").onclick=async()=>{
+ try{
+  const opts={notes:$("#shNotes").checked};
+  const name=`${((S.root.text||"業務棚卸し").replace(/[\\\/:*?"<>|]/g,"_")).slice(0,30)}_整理結果_${stamp(Date.now()).slice(0,8)}.html`;
+  await saveFile(name,buildShareHtml(opts));
+  $("#shMsg").textContent=IS_ART?"保存を確認する画面が出たら、許可してください":`「${name}」をダウンロードしました。ダウンロードフォルダにあります`;
+ }catch(e){$("#shMsg").textContent="ファイルを作れませんでした。文章のコピーをお使いください"}
+};
+$("#shText").onclick=()=>{
+ const text=outlineText({notes:$("#shNotes").checked});
+ (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>{$("#shMsg").textContent="コピーしました。メールやメモに貼り付けてください"},()=>{
+  $("#dataTx").value=text;$("#shMsg").textContent="自動コピーできませんでした。「保存と復元」の下部の欄に文章を出しました"});
+};
+$("#shPrint").onclick=()=>{$("#sharePanel").hidden=true;setTimeout(()=>window.print(),100)};
+window.addEventListener("beforeprint",()=>{const t=$("#tree");if(!t)return;t.style.zoom=1;const w=t.scrollWidth;t.style.zoom=Math.min(1,1480/Math.max(w,1))});
+window.addEventListener("afterprint",()=>{const t=$("#tree");if(t)t.style.zoom=S.zoom||1});
+
+/* ---------- init ---------- */
+$("#tx").value=S.transcript;
+ensureSections();
+render();
+async function restoreDir(){
+ showSave();
+ if(!FS_OK||!DB)return;
+ try{const h=await kvGet("dir");if(h){PS.dir=h;PS.perm="prompt";const p=await h.queryPermission({mode:"readwrite"});if(p==="granted")await attachDir(h)}}catch(e){}
+ showSave();renderBanner();
+}
+(async()=>{
+ try{await dbOpen()}catch(e){}
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ if(!IS_ART&&"serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+ restoreDir();
+ if(IS_ART){
+  try{DL=await claude.use("downloads")}catch(e){}
+  $("#runBtn").disabled=true;
+  try{
+   dict=await claude.use("dictation");
+   if(dict){
+    const b=$("#micBtn");b.hidden=false;setDictBtn();
+    b.onclick=()=>{if(listening){dict.stop();return}dict.start().catch(err=>{$("#micState").textContent=err&&err.code==="not_granted"?"マイクが許可されていません。文字起こしの貼り付けは使えます":"録音を始められませんでした。もう一度押してください"})};
+    dict.onPartial(({text})=>{$("#partial").textContent=text||""});
+    dict.onFinal(({text})=>{$("#partial").textContent="";if(text)appendTx(text)});
+    dict.onState(({state})=>{listening=state==="listening";setDictBtn()});
+   }else{$("#micState").textContent="この環境では録音できません。文字起こしを貼り付けるか、手でマップを作ってください"}
+  }catch(e){}
+  try{sample=await claude.use("sample")}catch(e){}
+  $("#runBtn").disabled=!sample;
+  if(!sample){$("#runState").textContent="この環境ではAIによる反映を使えません。手でマップを作れます";$("#aiRow").hidden=true;$("#orgBtn").hidden=true}
+ }else{
+  /* ローカル版：AIは使えない。録音と手入力で保険になる */
+  $("#aiRow").hidden=true;$("#orgBtn").hidden=true;
+  $("#runState").textContent="ローカル版：AIによる反映は使えません。手でマップを作れます。文字起こしを公開ページ版に貼れば、AIで反映できます";
+  if(window.MediaRecorder&&navigator.mediaDevices&&window.indexedDB){
+   try{if(!DB)throw 0;
+    const b=$("#micBtn");b.hidden=false;b.textContent="録音開始";
+    b.onclick=()=>{REC.rec?recStop():recStart()};
+    $("#micState").textContent="ネットがなくても録音できます。4秒ごとに保存されます";
+    recListRender();
+   }catch(e){$("#micState").textContent="この環境では録音の保存先を開けませんでした"}
+  }else{$("#micState").textContent="このブラウザでは録音を使えません。Chromeで開いてください"}
+ }
+})();
+</script>
+</body>
+</html>
