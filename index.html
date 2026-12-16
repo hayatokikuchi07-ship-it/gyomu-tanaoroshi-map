@@ -696,7 +696,7 @@ $("#tx").oninput=e=>{S.transcript=e.target.value;if(S.done>S.transcript.length)S
 /* ---------- AI: 話した内容をマップへ（公開ページのみ） ---------- */
 const ISSUE_TXT={time:"経営者が時間をつくり、本人にしかできない仕事に集中して事業をスケールさせること",sales:"売上を伸ばすこと（売上に直結する本人の時間を増やし、その他を手放すこと）"};
 function outline(){
- const out=[];walk((n,d)=>{if(out.length<600)out.push("  ".repeat(d)+`[${n.id}] ${n.text||"（空欄）"}${(n.who||[]).length?`（${n.who.map(k=>WHO[k]).join("・")}）`:""}`)});return out.join("\n");
+ const out=[];walk((n,d)=>{if(out.length<1500)out.push("  ".repeat(d)+`[${n.id}] ${n.text||"（空欄）"}${(n.who||[]).length?`（${n.who.map(k=>WHO[k]).join("・")}）`:""}`)});return out.join("\n");
 }
 function schedule(){
  if(!IS_ART||!sample||!$("#auto").checked)return;
@@ -751,17 +751,17 @@ ${text}
   const idx=new Map();walk(n=>idx.set(n.id,n));
   const refs=new Map();let added=0,firstId=null;
   ((r&&r.set)||[]).forEach(op=>{
-   const n=op&&idx.get(op.id);const t=String(op&&op.text||"").trim().slice(0,40);
+   const n=op&&idx.get(op.id);const t=String(op&&op.text||"").trim().slice(0,120);
    if(n&&!n.text&&t&&n.id!==S.root.id){n.text=t;fresh.add(n.id);added++;if(!firstId)firstId=n.id}
   });
   ((r&&r.add)||[]).forEach(op=>{
    if(!op)return;
    const parent=idx.get(op.parent)||refs.get(op.parent);if(!parent)return;
-   const text=String(op.text||"").trim().slice(0,60);if(!text)return;
+   const text=String(op.text||"").trim().slice(0,200);if(!text)return;
    const who=(Array.isArray(op.who)?op.who:(op.who?[op.who]:[])).filter(k=>WHO[k]);
    const ex=parent.kids.find(k=>similar(k.text,text,5));
    if(ex){if(op.ref)refs.set(op.ref,ex);if(who.length&&!(ex.who||[]).length&&!ex.kids.length)ex.who=who;return}
-   const n=N(text,[],{who,quote:String(op.quote||"").slice(0,60)});
+   const n=N(text,[],{who,quote:String(op.quote||"").slice(0,100)});
    const afterId=op.after?((refs.get(op.after)||{}).id||op.after):null;const ai=afterId?parent.kids.findIndex(k=>k.id===afterId):-1;
    if(ai>=0)parent.kids.splice(ai+1,0,n);else parent.kids.push(n);
    if((parent.who||[]).length)parent.who=[]; /* 子ができた親は、区分を外す（細かい方につける） */
@@ -883,7 +883,7 @@ let sumBusy=false;
 async function sumRun(){
  if(!IS_ART||!sample||sumBusy)return;
  sumBusy=true;$("#sumGo").disabled=true;$("#sumState").textContent="ヒアリング内容をまとめています…（しばらくかかります）";
- const body=outlineText({notes:true}).slice(0,24000);
+ const body=outlineText({notes:true}).slice(0,70000);
  const prompt=`あなたは、経営者向けコンサルタントのアシスタントです。次の「ヒアリング結果のマインドマップ」を読み、コンサルタントが次の一手を決め、思考を整理するための「まとめ」を作ってください。ヒアリングは話が発散しており、悩みの量が多くなっています。重複はまとめ、分野ごとに整理してください。マップに無いことを、想像で足さないでください。
 
 【マインドマップ】
