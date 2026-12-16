@@ -99,6 +99,13 @@ textarea{resize:vertical;line-height:1.7}
 .nd.d0{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
 .nd.d1{background:var(--ink);border-color:var(--ink);color:var(--panel);font-weight:700}
 .nd.d2{background:var(--soft);font-weight:700}
+.tree.v{width:auto;min-width:0;padding:16px 18px 80px}
+.tree.v .tn{display:block}
+.tree.v .kids{display:block;margin-left:14px;padding-left:16px;border-left:2px solid var(--edge)}
+.tree.v .kids::before,.tree.v .kids>.tn::before,.tree.v .kids>.tn::after{display:none}
+.tree.v .kids>.tn{padding:3px 0}
+.tree.v .nd{max-width:min(760px,100%);width:auto}
+.nd.hit{outline:3px solid #f2b705;outline-offset:1px}
 .nd{position:relative}
 .nd .wb{position:absolute;left:0;top:0;bottom:0;width:9px;border-radius:8px 0 0 8px}
 .nd.tagged{padding-left:19px}
@@ -224,6 +231,25 @@ textarea{resize:vertical;line-height:1.7}
       <button class="btn sm" data-act="zout" type="button" aria-label="縮小">－</button>
       <button class="btn sm" data-act="zin" type="button" aria-label="拡大">＋</button>
     </div>
+    <div class="mtool" id="vtool">
+      <button class="btn sm" id="vmodeBtn" data-act="vmode" type="button" title="縦の一覧と、横の枝わかれ表示を切り替えます">表示：縦（一覧）</button>
+      <span class="sep"></span>
+      <span class="status" style="margin:0">開く深さ：</span>
+      <button class="btn sm" data-act="lv1" type="button">1</button>
+      <button class="btn sm" data-act="lv2" type="button">2</button>
+      <button class="btn sm" data-act="lv3" type="button">3</button>
+      <button class="btn sm" data-act="expand" type="button">すべて</button>
+      <span class="sep"></span>
+      <button class="btn sm" data-act="focus" type="button" title="選んだ枝だけを大きく表示します">この枝だけ表示</button>
+      <button class="btn sm" data-act="copy" type="button" title="Ctrl+C">コピー</button>
+      <button class="btn sm" data-act="paste" type="button" title="Ctrl+V">貼り付け</button>
+      <span class="sep"></span>
+      <input id="q" type="search" placeholder="言葉で探す" aria-label="言葉で探す" style="width:130px;font:inherit;font-size:12.5px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)">
+      <button class="btn sm" id="qClr" type="button" aria-label="検索を消す">×</button><span class="status" id="qInfo" style="margin:0"></span>
+      <span class="sep"></span>
+      <button class="btn sm primary" id="sumBtn" data-act="sum" type="button">ヒアリングのまとめ（AI）</button>
+    </div>
+    <div class="status" id="crumb" hidden style="margin:0;padding:6px 12px;background:var(--soft)"></div>
     <div class="view" id="view" tabindex="-1"></div>
     <div class="legend">
       <span><i class="sw self"></i>本人にしかできない <b id="cSelf">0</b></span>
@@ -238,10 +264,19 @@ textarea{resize:vertical;line-height:1.7}
     <div class="body" id="detail"></div>
   </section>
 </main>
+<div class="overlay" id="sumPanel" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="sumT" style="max-width:760px">
+    <h2 id="sumT">ヒアリングのまとめ（AI）</h2>
+    <div id="sumBody" style="max-height:56vh;overflow:auto"></div>
+    <div class="row"><button class="btn primary" id="sumGo" type="button">まとめを作る</button><button class="btn" id="sumCopy" type="button" hidden>文章をコピー</button><button class="btn" id="sumSave" type="button" hidden>ファイルにして保存</button><button class="btn" id="sumClose" type="button">閉じる</button></div>
+    <p class="status" id="sumState" aria-live="polite"></p>
+  </div>
+</div>
 <div class="overlay" id="orgPanel" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="orgT">
     <h2 id="orgT">整理案（AIの提案）</h2>
     <div id="orgBody"></div>
+    <label class="chk" id="orgTagBox" hidden><input type="checkbox" id="orgTag"> 項目に「本人／AI／誰でも」の印も付ける（案）</label>
     <div class="row"><button class="btn primary" id="orgApply" type="button">この案を適用</button><button class="btn" id="orgClose" type="button">適用しない</button></div>
     <p class="status">あくまで参考の案です。適用しても、「整理前に戻す」か Ctrl+Z で元に戻せます。項目の名前は変えず、枝を束ねるだけです。</p>
   </div>
@@ -304,6 +339,7 @@ const BACK_Q=["商品やサービスを届けるまでに、何をしていま�
 const SEC={
  goal:{text:"目標・理想の状態",sub:"どうなりたいかの解像度を上げてから、悩みと事業に進みます",q:["3年後、どんな状態になっていたいですか","理想の1週間では、社長は何に時間を使っていますか","事業は増やしたいですか。それとも今の規模で整えたいですか","何を手放して、何に集中したいですか","その状態になると、何が変わりますか"]},
  pain:{text:"現在の状態・悩み",sub:"数字ではなく、本人の体感で構いません（例：時間が全体的に取れない）",q:["いま一番しんどいのは何ですか","時間が足りないと感じるのは、どんな場面ですか","売上や数字で気になっていることはありますか","どこが詰まっていると感じますか"]},
+ common:{text:"全事業共通",sub:"複数の事業にまたがる悩み・作業・やり方を、ここに置きます",q:["どの事業でも共通して困っていることは何ですか","事業をまたいで、同じ人・同じ作業が関わっていることはありますか","全部の事業に共通する、お金・人・仕組みの課題はありますか"]},
  biz:{text:"事業",sub:"既存の事業も、これから始める新規事業も、並べて出してもらいます",q:["いま、どんな事業をしていますか","これから始めたい事業や、企画中のものはありますか","事業ごとに、社長がどれくらい関わっていますか"]}
 };
 const GENERIC_Q=["これについて、もう少し詳しく教えてください","誰が、どのくらいの頻度・時間でやっていますか","人に任せられていない理由は何ですか"];
@@ -316,7 +352,7 @@ const uid=()=>"n"+Math.random().toString(36).slice(2,9);
 const N=(text,kids,o)=>Object.assign({id:uid(),text,kids:kids||[],who:[],note:"",quote:"",col:false},o||{});
 function bizNode(name){return N(name,[N("事業の概要・特性",[],{q:OVER_Q}),N("フロントオフィス",[],{q:FRONT_Q}),N("バックオフィス",[],{q:BACK_Q})])}
 function baseTree(rootText,biz){
- return N(rootText,[N(SEC.goal.text,[],{k:"goal",q:SEC.goal.q}),N(SEC.pain.text,[],{k:"pain",q:SEC.pain.q}),N(SEC.biz.text,biz,{k:"biz",q:SEC.biz.q})],{q:["まず、会社名と、いまどんな仕事をされているかを教えてください","一言でいうと、どんな事業をされていますか"]});
+ return N(rootText,[N(SEC.goal.text,[],{k:"goal",q:SEC.goal.q}),N(SEC.pain.text,[],{k:"pain",q:SEC.pain.q}),N(SEC.biz.text,biz,{k:"biz",q:SEC.biz.q}),N(SEC.common.text,[],{k:"common",q:SEC.common.q})],{q:["まず、会社名と、いまどんな仕事をされているかを教えてください","一言でいうと、どんな事業をされていますか"]});
 }
 function blank(){return {root:baseTree("",[bizNode(""),bizNode(""),bizNode("")]),transcript:"",done:0,issue:"time",zoom:1}}
 function fixWho(n){n.who=Array.isArray(n.who)?n.who.filter(k=>WHO[k]):(WHO[n.who]?[n.who]:[]);n.kids.forEach(fixWho)}
@@ -345,7 +381,7 @@ function pathOf(id){const out=[];(function f(n){if(n.id===id){out.push(n);return
 function walk(fn,n,d,p){n=n||S.root;d=d||0;fn(n,d,p||null);n.kids.forEach(k=>walk(fn,k,d+1,n))}
 const secNode=k=>S.root.kids.find(n=>n.k===k);
 function ensureSections(){
- ["goal","pain","biz"].forEach((k,i)=>{if(!secNode(k)){S.root.kids.splice(Math.min(i,S.root.kids.length),0,N(SEC[k].text,[],{k,q:SEC[k].q}))}});
+ ["goal","pain","biz","common"].forEach((k,i)=>{if(!secNode(k)){S.root.kids.splice(Math.min(i,S.root.kids.length),0,N(SEC[k].text,[],{k,q:SEC[k].q}))}});
 }
 function ensureSel(){if(!locate(sel))sel=S.root.id}
 
@@ -381,18 +417,38 @@ function nodeHtml(n,d,ph){
  const tg=n.kids.length?`<button type="button" class="tg ${n.col?"closed":""}" data-tg="${n.id}" aria-label="${n.col?"開く":"たたむ"}">${n.col?n.kids.length:"−"}</button>`:"";
  const hold=d===0?"会社名・対象者名":ph||"入力";
  const bd=(n.who||[]).map(k=>`<span class="bd" style="background:var(--${k})">${WHO_S[k]}</span>`).join("");
- const nd=`<div class="nd d${Math.min(d,3)}${has}${sel===n.id?" sel":""}${fresh.has(n.id)?" fresh":""}" data-id="${n.id}" ${d===0?"":'draggable="true"'} tabindex="0" role="treeitem" aria-label="${esc(n.text||hold)}">${whoBar(n)}<span class="txt" data-ph="${hold}">${esc(n.text)}</span>${bd}${tg}</div>`;
+ const nd=`<div class="nd d${Math.min(d,3)}${has}${sel===n.id?" sel":""}${fresh.has(n.id)?" fresh":""}${qs&&(n.text||"").toLowerCase().includes(qs)?" hit":""}" data-id="${n.id}" ${d===0?"":'draggable="true"'} tabindex="0" role="treeitem" aria-label="${esc(n.text||hold)}">${whoBar(n)}<span class="txt" data-ph="${hold}">${esc(n.text)}</span>${bd}${tg}</div>`;
  const kph=n.k==="biz"?"事業名":"入力";
  const kids=n.kids.length&&!n.col?`<div class="kids">${n.kids.map(k=>nodeHtml(k,d+1,kph)).join("")}</div>`:"";
  return `<div class="tn">${nd}${kids}</div>`;
 }
+const viewMode=()=>S.view||"v";
+const focusNode=()=>{if(!S.focus)return null;const l=locate(S.focus);if(!l){S.focus=null;return null}return l};
+let qs="";
 function render(keep){
  if(editing){pendingRender=true;return}
  const v=$("#view"),sx=v.scrollLeft,sy=v.scrollTop;
- v.innerHTML=`<div class="tree" id="tree" role="tree" style="zoom:${S.zoom||1}">${nodeHtml(S.root,0)}</div>`;
+ const fl=focusNode(),rootN=fl?fl.node:S.root;
+ v.innerHTML=`<div class="tree ${viewMode()==="v"?"v":""}" id="tree" role="tree" style="zoom:${S.zoom||1}">${nodeHtml(rootN,fl?fl.depth:0)}</div>`;
+ renderCrumb();
  v.scrollLeft=sx;v.scrollTop=sy;
  document.querySelectorAll("#issueSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.issue===S.issue)));
  counts();renderDetail();renderHint();syncTools();
+}
+function renderCrumb(){
+ const c=$("#crumb"),fl=focusNode();
+ $("#vmodeBtn").textContent=viewMode()==="v"?"表示：縦（一覧）":"表示：横（マップ）";
+ if(!fl){c.hidden=true;return}
+ c.hidden=false;c.innerHTML="一部だけ表示中：　"+pathOf(fl.node.id).map(n=>esc(n.text||"（空欄）")).join(" ＞ ")+'　<button class="btn sm" data-act="unfocus" type="button">全体に戻る</button>';
+}
+function setLevel(k){snap();walk((n,d)=>{n.col=n.kids.length>0&&d>=k});save();render()}
+function searchRun(next){
+ const hits=[];walk(n=>{if(qs&&(n.text||"").toLowerCase().includes(qs))hits.push(n)});
+ $("#qInfo").textContent=qs?hits.length+"件":"";
+ if(!hits.length){render();return}
+ hits.forEach(h=>pathOf(h.id).slice(0,-1).forEach(p=>{p.col=false}));
+ let i=(searchRun.i||0);i=next?(i+1)%hits.length:0;searchRun.i=i;
+ sel=hits[i].id;render();scrollSel();$("#qInfo").textContent=(i+1)+"／"+hits.length+"件";
 }
 function syncTools(){
  const n=(locate(sel)||{}).node,w=n?(n.who||[]):[];
@@ -549,6 +605,8 @@ document.addEventListener("keydown",e=>{
  if(document.querySelector(".overlay:not([hidden])"))return;
  const mod=e.metaKey||e.ctrlKey;
  if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redoIt():undo();return}
+ if(mod&&e.key.toLowerCase()==="c"){e.preventDefault();copyNode();return}
+ if(mod&&e.key.toLowerCase()==="v"){e.preventDefault();pasteNode();return}
  if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();redoIt();return}
  if(mod||tag==="BUTTON")return;
  const l=locate(sel);if(!l)return;
@@ -569,7 +627,7 @@ document.addEventListener("keydown",e=>{
   case "ArrowRight":kb(()=>{if(l.node.kids.length){if(l.node.col){l.node.col=false;save();render()}setSel(l.node.kids[0].id)}});break;
  }
 });
-$("#mtool").onclick=e=>{
+const toolClick=e=>{
  const b=e.target.closest("[data-act]");if(!b)return;
  const a=b.dataset.act;
  if(a==="child")startEdit(addChild(sel),true);
@@ -581,11 +639,34 @@ $("#mtool").onclick=e=>{
  else if(a==="org")orgPropose();
  else if(a==="orgback")orgRestore();
  else if(a==="expand"){walk(n=>{n.col=false});save();render()}
+ else if(a.startsWith("lv")){setLevel(+a.slice(2))}
+ else if(a==="vmode"){S.view=viewMode()==="v"?"h":"v";save();render()}
+ else if(a==="focus"){if(sel!==S.root.id){S.focus=sel;walk(n=>{});save();render()}}
+ else if(a==="unfocus"){S.focus=null;save();render()}
+ else if(a==="copy")copyNode();
+ else if(a==="paste")pasteNode();
+ else if(a==="sum")sumOpen();
  else if(a==="zin"){S.zoom=Math.min(1.6,Math.round(((S.zoom||1)+0.1)*10)/10);save();render()}
  else if(a==="zout"){S.zoom=Math.max(0.5,Math.round(((S.zoom||1)-0.1)*10)/10);save();render()}
 };
+$("#mtool").onclick=toolClick;$("#vtool").onclick=toolClick;
+$("#crumb").onclick=e=>{const b=e.target.closest("[data-act]");if(b&&b.dataset.act==="unfocus"){S.focus=null;save();render()}};
+$("#q").addEventListener("input",e=>{qs=e.target.value.trim().toLowerCase();searchRun.i=0;searchRun(false)});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchRun(true)}});
+$("#qClr").onclick=()=>{$("#q").value="";qs="";$("#qInfo").textContent="";render()};
+/* コピー＆貼り付け（共通の悩みを、別の場所にも置けるように） */
+let CB=null;
+const cloneNew=n=>({...n,id:uid(),who:[...(n.who||[])],kids:n.kids.map(cloneNew),k:undefined});
+function copyNode(){const l=locate(sel);if(!l)return;CB=JSON.stringify(l.node);$("#runState").textContent="コピーしました。置きたい場所を選んで「貼り付け」を押してください"}
+function pasteNode(){
+ if(!CB){$("#runState").textContent="先に、コピーしたい項目を選んで「コピー」を押してください";return}
+ const l=locate(sel);if(!l)return;snap();
+ const c=cloneNew(JSON.parse(CB));l.node.kids.push(c);l.node.col=false;fresh.add(c.id);sel=c.id;save();render();scrollSel();
+ $("#runState").textContent="選んだ項目の下に貼り付けました（元の項目はそのままです）";
+ setTimeout(()=>{fresh.clear();document.querySelectorAll(".nd.fresh").forEach(e=>e.classList.remove("fresh"))},3200);
+}
 $("#issueSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.issue=b.dataset.issue;save();render()};
-const SYS=["目標・理想の状態","現在の状態・悩み","事業","事業の概要・特性","フロントオフィス","バックオフィス"];
+const SYS=["目標・理想の状態","現在の状態・悩み","事業","全事業共通","事業の概要・特性","フロントオフィス","バックオフィス"];
 function hasContent(){let c=!!(S.root.text||S.transcript);walk(n=>{if(n.id!==S.root.id&&n.text&&!SYS.includes(n.text))c=true});return c}
 $("#newBtn").onclick=()=>{const b=$("#newBtn");
  if(hasContent()&&b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="もう一度押すと今の内容を消します";setTimeout(()=>{b.dataset.arm="";b.textContent="新規ヒアリングを始める"},4000);return}
@@ -641,6 +722,7 @@ ${outline()}
 目標・理想の状態: ${secNode("goal").id}
 現在の状態・悩み: ${secNode("pain").id}
 事業: ${secNode("biz").id}
+全事業共通: ${secNode("common").id}
 
 【追加のルール】
 1. 目標・理想の状態の下に、経営者が「こうなりたい」と語ったことを追加する。
@@ -651,7 +733,8 @@ ${outline()}
 6. 似た内容・同じ内容の別名（例：台本の制作と台本の設計）は、別々に作らず1つにまとめる。既にあるノードと同じ内容は追加しない。ただし、要約しすぎて内容を欠落させない。語られた手順・条件・理由・時間・頻度は、子ノードとして短い言葉で残す。
 7. 新しい工程が、既存の工程の途中に入る場合は、after に直前の兄弟ノードの ID を書いて順番を合わせる。末尾なら after は省略する。after には、既存ノードの ID か、同じ出力のより前にある ref を書ける。
 8. who（区分）は、これ以上分解しない、いちばん細かい行動のノードだけに付ける。テーマノードや、子を持つノードには付けない（空の配列にする）。値は self=本人にしかできない（人脈、顔、関係値が必要。最終判断。AIとの壁打ちで構成を決める、など）、ai=AIや自動化で代替できる、anyone=手順があれば本人以外の誰でもできる、の3つ。AIでも誰でもでもできるときは両方を配列に入れてよい。語られた内容から区分が判断できないときは付けない。
-9. 事業について：基本は、今の話は1つの事業の話として扱う。同じ内容の話を、複数の事業に分けない。話の中で、別の事業だとはっきり語られたときだけ、事業ノードを増やす。
+9. 複数の事業にまたがる悩み・作業・やり方（例：どの事業でも人手が足りない、全事業で同じ人が対応している）は、特定の事業の下に入れず、「全事業共通」の下に追加する。ある事業だけの話だと分かるときだけ、その事業の下に入れる。
+9-2. 事業について：基本は、今の話は1つの事業の話として扱う。同じ内容の話を、複数の事業に分けない。話の中で、別の事業だとはっきり語られたときだけ、事業ノードを増やす。
 10. 事業名が空欄の事業ノードがあり、話から事業名が分かったら、set でその空欄ノードに名前を入れる（空欄のノードにだけ使える）。事業名がまだ分からないうちの内容は、先頭の事業ノードの下に追加してよい。新しい事業が必要で空欄が無いときは、事業ノードを add で作る（フロントオフィスとバックオフィスも一緒に作る）。
 11. 発言に根拠のあるものだけを追加する。推測で増やさない。会話には複数人の発言が混ざっている。聞き手のコンサルタントの発言は対象にしない。
 12. 追加も名前入れも無ければ、add と set は空にする。
@@ -711,6 +794,7 @@ async function orgPropose(){
  if(kids.length<3){$("#runState").textContent="整理したい枝を選んでください。中に項目が3つ以上ある枝（例：バックオフィス）が対象です";return}
  busy=true;$("#orgBtn").disabled=true;$("#runState").textContent="整理案を作っています…";
  const items=kids.map(k=>({id:k.id,text:k.text,children:k.kids.slice(0,6).map(x=>x.text),childCount:k.kids.length}));
+ const leafIds=new Set(kids.filter(k=>!k.kids.length).map(k=>k.id));
  const prompt=`あなたは、経営者向けコンサルタントの棚卸しアシスタントです。マインドマップのある枝（「${target.text||"名前なし"}」）の直下にある項目を、分野ごとに束ねる案を出してください。これは人が参考にするための案で、誤って整理すると困るので、慎重に行います。
 
 【項目】
@@ -721,22 +805,26 @@ ${JSON.stringify(items)}
 - 同じ分野にまとまると確信できる項目だけを、グループにする。迷う項目は ungrouped（そのまま）にする。
 - 1つのグループには2つ以上の項目を入れる。1つの項目は、1つのグループにだけ入れる。
 - グループ名は、10字以内の分野名（例：集客・営業、広報・発信、経理）。
+- 項目のうち、これ以上分解されない（子を持たない）ものについては、誰がやる／できる内容かを tags に提案する。who は self=本人（社長）にしかできない、ai=AIでできる、anyone=誰でもできる、から該当するものを配列で（複数可）。判断できないものは出さない。悩み・課題の項目は、解決のために必要な作業を想定して判断する。
 - 似た内容・重複していそうな項目の組があれば、dupes に ID の組と短い理由を書く（これは参考で、自動では統合しない）。
 
 次のJSONだけを返してください。
-{"groups":[{"name":"","ids":[""]}],"ungrouped":[""],"dupes":[{"ids":["",""],"why":""}]}`;
+{"groups":[{"name":"","ids":[""]}],"ungrouped":[""],"tags":[{"id":"","who":["self"]}],"dupes":[{"ids":["",""],"why":""}]}`;
  try{
   const r=await sample.json(prompt,{cache:false,modelTier:"complex"});
   const valid=new Set(kids.map(k=>k.id)),used=new Set();
   const groups=((r&&r.groups)||[]).map(g=>({name:String(g&&g.name||"").trim().slice(0,12),ids:((g&&g.ids)||[]).filter(id=>valid.has(id)&&!used.has(id)&&(used.add(id),true))})).filter(g=>g.name&&g.ids.length>=2);
   const dupes=((r&&r.dupes)||[]).map(d=>({ids:((d&&d.ids)||[]).filter(id=>valid.has(id)),why:String(d&&d.why||"").slice(0,60)})).filter(d=>d.ids.length>=2);
-  if(!groups.length&&!dupes.length){$("#runState").textContent="いまの項目では、束ねる案はありませんでした";return}
-  orgProp={targetId:target.id,groups,dupes};
+  const tags=((r&&r.tags)||[]).map(t=>({id:t&&t.id,who:((t&&t.who)||[]).filter(w=>WHO[w])})).filter(t=>leafIds.has(t.id)&&t.who.length);
+  if(!groups.length&&!dupes.length&&!tags.length){$("#runState").textContent="いまの項目では、束ねる案はありませんでした";return}
+  orgProp={targetId:target.id,groups,dupes,tags};
   const name=id=>esc((kids.find(k=>k.id===id)||{}).text||"");
   $("#orgBody").innerHTML=`<p class="status">対象：${esc(target.text||"（名前なし）")} の直下の ${kids.length} 項目</p>`+
    (groups.length?groups.map(g=>`<div class="og"><b>${esc(g.name)}</b><ul>${g.ids.map(id=>`<li>${name(id)}</li>`).join("")}</ul></div>`).join(""):`<p class="status">束ねる案はありません</p>`)+
    (dupes.length?`<div class="og"><b>参考：同じ内容かもしれない項目</b>（自動では統合しません）<ul>${dupes.map(d=>`<li>${d.ids.map(name).join(" ／ ")}${d.why?`：${esc(d.why)}`:""}</li>`).join("")}</ul></div>`:"");
-  $("#orgApply").hidden=!groups.length;$("#orgPanel").hidden=false;$("#runState").textContent="";
+  if(tags.length)$("#orgBody").innerHTML+=`<div class="og"><b>印の案</b>（${tags.length}項目）<ul>${tags.slice(0,40).map(t=>`<li>${name(t.id)}：${t.who.map(w=>WHO_S[w]).join("・")}</li>`).join("")}</ul></div>`;
+  $("#orgTagBox").hidden=!tags.length;$("#orgTag").checked=!!tags.length;
+  $("#orgApply").hidden=!groups.length&&!tags.length;$("#orgPanel").hidden=false;$("#runState").textContent="";
  }catch(err){$("#runState").textContent="整理案を作れませんでした。もう一度試してください"}
  finally{busy=false;$("#orgBtn").disabled=false}
 }
@@ -744,6 +832,7 @@ $("#orgApply").onclick=()=>{
  const p=orgProp;$("#orgPanel").hidden=true;if(!p)return;
  const l=locate(p.targetId);if(!l)return;const target=l.node;
  S.preOrg=JSON.stringify(S.root);snap();
+ if($("#orgTag").checked)(p.tags||[]).forEach(t=>{const x=target.kids.find(k=>k.id===t.id);if(x&&!x.kids.length)x.who=t.who});
  p.groups.forEach(g=>{
   const members=target.kids.filter(k=>g.ids.includes(k.id));if(members.length<2)return;
   const first=target.kids.indexOf(members[0]);
@@ -763,6 +852,65 @@ function orgRestore(){
  snap();S.root=JSON.parse(S.preOrg);S.preOrg=null;ensureSel();save();render();
  $("#runState").textContent="整理前の状態に戻しました";
 }
+
+/* ---------- AI：ヒアリングのまとめ（次の一手・思考整理） ---------- */
+function sumRender(r){
+ const L=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+ $("#sumBody").innerHTML=
+  `<div class="og"><b>目的地（目標・理想の状態）</b><p>${esc(r.destination||"")}</p></div>`+
+  `<div class="og"><b>いまの状態の全体像</b><p>${esc(r.current||"")}</p></div>`+
+  `<div class="og"><b>理想と現状のギャップ</b><ul>${L(r.gaps)}</ul></div>`+
+  `<div class="og"><b>悩みのテーマ別整理</b>${(r.themes||[]).map(t=>`<div style="margin:6px 0"><b>${esc(t.theme||"")}</b>　<span class="status">${esc(t.who||"")}</span><ul>${L(t.items)}</ul>${t.note?`<span class="status">${esc(t.note)}</span>`:""}</div>`).join("")}</div>`+
+  `<div class="og"><b>複数の事業に共通すること</b><ul>${L(r.common)}</ul></div>`+
+  `<div class="og"><b>次の一手（案）</b><ul>${(r.next||[]).map(x=>`<li>${esc(x.step||"")}${x.why?`<br><span class="status">${esc(x.why)}</span>`:""}</li>`).join("")}</ul></div>`+
+  `<div class="og"><b>次回、確認したいこと</b><ul>${L(r.questions)}</ul></div>`;
+ $("#sumCopy").hidden=$("#sumSave").hidden=false;
+}
+function sumText(r){
+ const L=(t,a)=>a&&a.length?`\n■ ${t}\n`+a.map(x=>"・"+x).join("\n")+"\n":"";
+ return `${S.root.text||"ヒアリング"}　ヒアリングのまとめ\n\n■ 目的地（目標・理想の状態）\n${r.destination||""}\n\n■ いまの状態の全体像\n${r.current||""}\n`+L("理想と現状のギャップ",r.gaps)+
+  (r.themes||[]).map(t=>`\n■ 悩み：${t.theme}（${t.who||""}）\n`+(t.items||[]).map(x=>"・"+x).join("\n")+(t.note?"\n  ※"+t.note:"")).join("\n")+"\n"+L("複数の事業に共通すること",r.common)+
+  `\n■ 次の一手（案）\n`+(r.next||[]).map(x=>"・"+x.step+(x.why?"（"+x.why+"）":"")).join("\n")+"\n"+L("次回、確認したいこと",r.questions);
+}
+function sumOpen(){
+ $("#sumPanel").hidden=false;
+ if(S.summary){sumRender(S.summary);$("#sumState").textContent="前回つくったまとめです。最新の内容で作り直すには「まとめを作る」を押してください"}
+ else{$("#sumBody").innerHTML="";$("#sumCopy").hidden=$("#sumSave").hidden=true;$("#sumState").textContent=""}
+ $("#sumGo").disabled=!(IS_ART&&sample);
+ if(!(IS_ART&&sample))$("#sumState").textContent="このボタンのAIは、Claudeの中で開いた版でだけ動きます（ネットも必要です）";
+}
+let sumBusy=false;
+async function sumRun(){
+ if(!IS_ART||!sample||sumBusy)return;
+ sumBusy=true;$("#sumGo").disabled=true;$("#sumState").textContent="ヒアリング内容をまとめています…（しばらくかかります）";
+ const body=outlineText({notes:true}).slice(0,24000);
+ const prompt=`あなたは、経営者向けコンサルタントのアシスタントです。次の「ヒアリング結果のマインドマップ」を読み、コンサルタントが次の一手を決め、思考を整理するための「まとめ」を作ってください。ヒアリングは話が発散しており、悩みの量が多くなっています。重複はまとめ、分野ごとに整理してください。マップに無いことを、想像で足さないでください。
+
+【マインドマップ】
+${body}
+
+【作るもの】
+- destination：目標・理想の状態を、3〜5文で。
+- current：いまの状態と悩みの全体像を、3〜5文で。
+- gaps：理想と現状のギャップを、3〜6個の短い文で。
+- themes：悩みを、5〜8個のテーマに整理。各テーマに、items（マップにある項目の言い換えでよい、短く）、who（このテーマの解決で必要になる人：「社長本人にしかできない」「AIで代替できる」「誰でもできる（人に任せられる）」「混在」から選ぶ）、note（一言の補足。無ければ空）。
+- common：複数の事業に共通していそうなこと。
+- next：次の一手を、3〜5個。step は具体的な行動、why は理由を一言。社長が手を動かしている作業を減らす観点で、優先度の高い順に。
+- questions：次回のヒアリングで確認したいことを、3〜6個。
+
+次のJSONだけを返してください。
+{"destination":"","current":"","gaps":[""],"themes":[{"theme":"","items":[""],"who":"","note":""}],"common":[""],"next":[{"step":"","why":""}],"questions":[""]}`;
+ try{
+  const r=await sample.json(prompt,{cache:false,modelTier:"complex"});
+  if(!r||typeof r!=="object")throw 0;
+  S.summary=r;S.summaryAt=Date.now();save();sumRender(r);$("#sumState").textContent="まとめを作りました。内容は参考です。マップの内容と見比べて使ってください";
+ }catch(e){$("#sumState").textContent="まとめを作れませんでした。もう一度試してください"}
+ finally{sumBusy=false;$("#sumGo").disabled=false}
+}
+$("#sumGo").onclick=sumRun;
+$("#sumClose").onclick=()=>{$("#sumPanel").hidden=true};
+$("#sumCopy").onclick=()=>{const t=sumText(S.summary);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("#sumState").textContent="コピーしました。メモやメールに貼り付けてください"},()=>{$("#sumState").textContent="自動コピーできませんでした。「ファイルにして保存」をお使いください"})};
+$("#sumSave").onclick=async()=>{try{await saveFile("ヒアリングまとめ_"+stamp(Date.now()).slice(0,8)+".txt",sumText(S.summary));$("#sumState").textContent="ファイルを保存しました"}catch(e){$("#sumState").textContent="保存できませんでした。コピーをお使いください"}};
 
 /* ---------- 公開ページ：音声入力（dictation） ---------- */
 function setDictBtn(){const b=$("#micBtn");b.innerHTML=listening?`<span class="rec"></span>録音を止める`:"録音開始";$("#micState").textContent=listening?"聞き取り中。話した内容は自動でマップに入ります":"押すだけで、話した内容がマップに入っていきます。音声そのものは保存されません（保存したいときはローカル版）"}
@@ -1005,7 +1153,7 @@ window.addEventListener("pagehide",()=>{flush();snapNow()});
 setInterval(()=>{if(PS.dirtySnap){PS.dirtySnap=false;snapNow()}},60000);
 
 /* ---------- 共有・書き出し ---------- */
-const SYS_LABELS=["目標・理想の状態","現在の状態・悩み","事業","事業の概要・特性","フロントオフィス","バックオフィス"];
+const SYS_LABELS=["目標・理想の状態","現在の状態・悩み","事業","全事業共通","全事業共通","事業の概要・特性","フロントオフィス","バックオフィス"];
 function pruneTree(n,opts,isRoot){
  const kids=n.kids.map(k=>pruneTree(k,opts,false)).filter(Boolean);
  const text=(n.text||"").trim();
@@ -1061,7 +1209,7 @@ html,body{height:auto}body{display:block}.sharewrap{padding:18px 22px}.view{over
 let DL=null;
 async function saveFile(name,text){
  if(DL){await DL.save({filename:name,data:text});return}
- const blob=new Blob([text],{type:"text/html;charset=utf-8"});
+ const blob=new Blob([text],{type:/\.txt$/.test(name)?"text/plain;charset=utf-8":"text/html;charset=utf-8"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 $("#shareBtn").onclick=()=>{endEdit(true);$("#shMsg").textContent="";$("#sharePanel").hidden=false;$("#shPrintBox").hidden=IS_ART;$("#shFile").hidden=IS_ART&&!DL};
