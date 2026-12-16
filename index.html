@@ -299,6 +299,9 @@ textarea{resize:vertical;line-height:1.7}
     <h2 id="dlgT">保存と復元</h2>
     <div class="sv" id="svStatus"></div>
     <div class="row" id="svFolder"></div>
+    <h3>文字起こしと整理結果を、1つのファイルに保存</h3>
+    <p class="status">録音から出た文字起こしと、マップの内容を、メモ帳で開ける文章ファイルにします。送ったり、しまっておいたりできます。</p>
+    <div class="row"><button class="btn primary" id="allTxt" type="button">文字起こし＋整理結果を保存</button><span class="status" id="allMsg" aria-live="polite"></span></div>
     <h3>履歴から復元</h3>
     <p class="status">作業中の内容は、約1分ごとに履歴として残っています。間違えて消したときは、ここから戻せます。</p>
     <div id="histList" class="hist"></div>
@@ -674,6 +677,13 @@ $("#newBtn").onclick=()=>{const b=$("#newBtn");
  snapNow().then(()=>{S=blank();hist=[];redo=[];sel=S.root.id;$("#tx").value="";PS.lastKey="";save();render();setTimeout(()=>startEdit(S.root.id,false),0)})};
 
 /* ---------- data export / import ---------- */
+$("#allTxt").onclick=async()=>{
+ try{
+  const name=`${((S.root.text||"ヒアリング").replace(/[\\\/:*?"<>|]/g,"_")).slice(0,30)}_文字起こしと整理結果_${stamp(Date.now()).slice(0,8)}.txt`;
+  const body=outlineText({notes:true})+"\n\n\n==================== 文字起こし（全文） ====================\n\n"+(S.transcript||"（文字起こしはありません）");
+  await saveFile(name,body);$("#allMsg").textContent=IS_ART?"保存を確認する画面が出たら、許可してください":`「${name}」をダウンロードしました。ダウンロードフォルダにあります`;
+ }catch(e){$("#allMsg").textContent="保存できませんでした。もう一度お試しください"}
+};
 $("#dataClose").onclick=()=>{$("#dataPanel").hidden=true};
 $("#dataCopy").onclick=()=>{const tx=$("#dataTx");tx.value=JSON.stringify(S);tx.select();
  (navigator.clipboard?navigator.clipboard.writeText(tx.value):Promise.reject()).then(()=>{$("#dataMsg").textContent="コピーしました"},()=>{$("#dataMsg").textContent="選択済みです。Ctrl+C（Macは⌘+C）でコピーしてください"})};
