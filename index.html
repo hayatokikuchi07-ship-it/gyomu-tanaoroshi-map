@@ -168,6 +168,25 @@ textarea{resize:vertical;line-height:1.7}
   .view{max-height:75vh}
 }
 
+
+/* Xmind風の横マップ */
+.tree:not(.v){padding:30px 40px 120px;--bc:var(--edge)}
+.tree:not(.v)>.tn>.kids>.tn:nth-child(5n+1){--bc:#d6455d}
+.tree:not(.v)>.tn>.kids>.tn:nth-child(5n+2){--bc:#1f8f8a}
+.tree:not(.v)>.tn>.kids>.tn:nth-child(5n+3){--bc:#e08a1e}
+.tree:not(.v)>.tn>.kids>.tn:nth-child(5n+4){--bc:#5a6ad1}
+.tree:not(.v)>.tn>.kids>.tn:nth-child(5n+5){--bc:#7a9a2e}
+.tree:not(.v) .kids{margin-left:44px}
+.tree:not(.v) .kids::before{left:-44px;width:44px;border-top:2.5px solid var(--bc)}
+.tree:not(.v) .kids>.tn{padding:9px 0 9px 44px}
+.tree:not(.v) .kids>.tn::before{width:44px;border-top:2.5px solid var(--bc)}
+.tree:not(.v) .kids>.tn::after{border-left:2.5px solid var(--bc)}
+.tree:not(.v) .nd{max-width:360px;font-size:16px;line-height:1.55;padding:5px 12px}
+.tree:not(.v) .nd.d0{font-size:20px;padding:12px 22px;border-radius:30px}
+.tree:not(.v) .nd.d1{background:var(--bc);border-color:var(--bc);color:#fff;font-size:17px;padding:8px 18px;border-radius:22px}
+.tree:not(.v) .nd.d2,.tree:not(.v) .nd.d3{background:transparent;border:0;border-bottom:2.5px solid var(--bc);border-radius:0;font-weight:600}
+.tree:not(.v) .nd.d3{font-weight:500}
+.tree:not(.v) .nd.tagged{background:var(--soft)}
 /* 見やすさ・全画面 */
 .tree.v{padding:22px 26px 120px}
 .tree.v .nd{font-size:15px;padding:8px 14px;line-height:1.6;border-radius:10px}
@@ -260,6 +279,7 @@ body.full .mapcol{position:fixed;inset:0;z-index:40;border-radius:0;border:0}
       <button class="btn sm" data-act="lv3" type="button">3</button>
       <button class="btn sm" data-act="expand" type="button">すべて</button>
       <span class="sep"></span>
+      <button class="btn sm" data-act="fit" type="button" title="マップ全体が画面に収まる大きさにします">全体を見る</button>
       <button class="btn sm" data-act="focus" type="button" title="選んだ枝だけを大きく表示します">この枝だけ表示</button>
       <button class="btn sm" data-act="copy" type="button" title="Ctrl+C">コピー</button>
       <button class="btn sm" data-act="paste" type="button" title="Ctrl+V">貼り付け</button>
@@ -671,6 +691,7 @@ const toolClick=e=>{
  else if(a==="sum")sumOpen();
  else if(a==="zin"){setZoom((S.zoom||1)*1.15)}
  else if(a==="zout"){setZoom((S.zoom||1)/1.15)}
+ else if(a==="fit"){fitZoom()}
  else if(a==="full"){setFull(!document.body.classList.contains("full"))}
 };
 $("#mtool").onclick=toolClick;$("#vtool").onclick=toolClick;
@@ -1274,6 +1295,12 @@ function setZoom(z,cx,cy){
  let b=$("#zbadge");if(!b){b=document.createElement("div");b.id="zbadge";b.className="zbadge";document.body.appendChild(b)}
  b.textContent="大きさ "+Math.round(z*100)+"%";b.classList.add("on");clearTimeout(zBadgeT);zBadgeT=setTimeout(()=>b.classList.remove("on"),900);
  clearTimeout(zT);zT=setTimeout(save,400);
+}
+function fitZoom(){
+ const v=$("#view"),t=$("#tree");if(!t)return;
+ const z0=S.zoom||1;t.style.zoom=1;const w=t.scrollWidth,hh=t.scrollHeight;t.style.zoom=z0;
+ S.zoom=1;t.style.zoom=1;const z=Math.max(0.3,Math.min(1.2,Math.min((v.clientWidth-10)/w,(v.clientHeight-10)/hh)));
+ S.zoom=1;setZoom(z);v.scrollLeft=0;v.scrollTop=0;
 }
 function setFull(on){
  document.body.classList.toggle("full",on);
